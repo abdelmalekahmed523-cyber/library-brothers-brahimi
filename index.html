@@ -67,9 +67,6 @@
       <h4 class="text-lg font-bold">دخول لوحة التحكم</h4>
       <input id="adminPass" type="password" placeholder="أدخل كلمة المرور" class="w-full border rounded-lg px-3 py-2"
         onkeydown="if(event.key==='Enter')verifyPin()" />
-      <button type="button" onclick="resetAdminPassword()" class="text-sm text-blue-700 hover:underline block text-right">
-        نسيت كلمة السر؟
-      </button>
       <div class="flex justify-end gap-2">
         <button onclick="closePinModal()" class="px-4 py-2 rounded-lg bg-slate-200">إلغاء</button>
         <button onclick="verifyPin()" class="px-4 py-2 rounded-lg bg-blue-700 text-white font-bold">دخول</button>
@@ -166,7 +163,7 @@
       getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
-      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     /* ===== إعدادات المشروع ===== */
@@ -181,6 +178,7 @@
     };
     const WHATSAPP_NUMBER = "213675163161";
     const ADMIN_EMAIL = "abdelmalekahmed523@gmail.com";
+    const ADMIN_PASS_FALLBACK = "ABDOUBR2003";
     /* =========================== */
 
     const app = initializeApp(firebaseConfig);
@@ -203,7 +201,7 @@
     };
 
     let products = [], orders = [], cart = [];
-    let isAdmin = false, lang = "ar", selectedCategory = "all", productsLoaded = false;
+    let isAdmin = false, localAdmin = false, lang = "ar", selectedCategory = "all", productsLoaded = false;
     let unsubOrders = null, lastOrder = null;
 
     const $ = (id) => document.getElementById(id);
@@ -302,244 +300,4 @@
             <span>${esc(p.name)} — ${esc(p.category)} — <b>${esc(p.price)} دج</b></span>
           </div>
           <button onclick="deleteProduct('${esc(p.id)}')" class="bg-red-100 text-red-700 px-2 py-1 rounded">حذف</button>
-        </div>`).join("") : "<p class='text-slate-500'>لا توجد منتجات</p>";
-    }
-
-    function renderOrders() {
-      $("ordersList").innerHTML = orders.length ? orders.map((o) => `
-        <div class="p-3 bg-slate-50 border rounded-lg space-y-1">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <b>${esc(o.customerName)} — ${esc(o.customerPhone)}</b>
-            <span class="text-xs text-slate-500">${esc(new Date(o.createdAt).toLocaleString("ar-DZ"))}</span>
-          </div>
-          <div>${o.deliveryType === "delivery" ? "توصيل: " + esc(o.address) : "استلام من المكتبة"}</div>
-          <div class="text-slate-600">${(o.items || []).map((i) => `${esc(i.name)} ×${esc(i.qty)}`).join("، ")}</div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <b>${esc(o.total)} دج</b>
-            <div class="flex gap-1">
-              <select onchange="setOrderStatus('${esc(o.id)}', this.value)" class="border rounded px-2 py-1">
-                ${["جديد", "قيد التحضير", "تم التسليم", "ملغى"].map((s) => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
-              </select>
-              <button onclick="viewOrder('${esc(o.id)}')" class="bg-blue-100 text-blue-800 px-2 py-1 rounded">فاتورة</button>
-              <button onclick="deleteOrder('${esc(o.id)}')" class="bg-red-100 text-red-700 px-2 py-1 rounded">حذف</button>
-            </div>
-          </div>
-        </div>`).join("") : "<p class='text-slate-500'>لا توجد طلبيات</p>";
-    }
-
-    window.addProduct = async (e) => {
-      e.preventDefault();
-      if (!isAdmin) return alert("سجّل الدخول أولاً");
-      const name = $("prodName").value.trim();
-      const price = Number($("prodPrice").value);
-      const category = $("prodCategory").value;
-      const file = $("prodImageFile").files?.[0];
-      if (!name || !(price >= 0)) return;
-      const btn = $("addProdBtn"); btn.disabled = true; btn.textContent = "جارٍ الإضافة...";
-      try {
-        const image = file ? await fileToCompressedDataUrl(file) : "";
-        await addDoc(collection(db, "products"), { name, price, category, image, createdAt: Date.now() });
-        e.target.reset();
-      } catch (err) {
-        console.error(err);
-        alert("تعذرت الإضافة. تحقق من تسجيل الدخول وقواعد Firestore.");
-      } finally { btn.disabled = false; btn.textContent = "إضافة منتج"; }
-    };
-
-    window.deleteProduct = async (id) => {
-      if (!isAdmin || !confirm("هل أنت متأكد من حذف هذا المنتج؟")) return;
-      try {
-        await deleteDoc(doc(db, "products", id));
-        cart = cart.filter((c) => c.id !== id);
-        renderCart();
-      } catch (err) { console.error(err); alert("تعذر حذف المنتج. تحقق من صلاحيات Firestore."); }
-    };
-
-    /* ---------- السلة ---------- */
-    function updateCartCount() { $("cartCount").textContent = cart.reduce((s, c) => s + (c.qty || 1), 0); }
-
-    window.addToCart = (id) => {
-      const p = products.find((x) => x.id === id);
-      if (!p) return;
-      const ex = cart.find((c) => c.id === id);
-      if (ex) ex.qty += 1;
-      else cart.push({ id: p.id, name: p.name, price: Number(p.price) || 0, qty: 1, image: safeImageUrl(p.image) });
-      renderCart();
-    };
-    window.changeQty = (id, d) => {
-      const it = cart.find((c) => c.id === id);
-      if (!it) return;
-      it.qty += d;
-      if (it.qty <= 0) cart = cart.filter((c) => c.id !== id);
-      renderCart();
-    };
-
-    function renderCart() {
-      $("cartItems").innerHTML = cart.length ? cart.map((c) => `
-        <div class="p-2 bg-slate-100 rounded flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <img src="${esc(c.image || PLACEHOLDER_IMG)}" alt="" class="w-10 h-10 object-cover rounded" onerror="this.src='${PLACEHOLDER_IMG}'" />
-            <div>
-              <div class="text-sm font-semibold">${esc(c.name)}</div>
-              <div class="text-xs text-slate-500">${esc(fmt(c.price))}</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-1">
-            <button onclick="changeQty('${esc(c.id)}',-1)" class="w-7 h-7 rounded bg-white border font-bold">−</button>
-            <span class="w-6 text-center font-bold">${c.qty}</span>
-            <button onclick="changeQty('${esc(c.id)}',1)" class="w-7 h-7 rounded bg-white border font-bold">+</button>
-          </div>
-        </div>`).join("") : `<p class='text-slate-500 text-sm'>${t("empty")}</p>`;
-      $("cartTotal").textContent = fmt(calcTotal());
-      updateCartCount();
-    }
-
-    window.openCartDrawer = () => { const d = $("cartDrawer"); d.classList.remove("hidden"); d.classList.add("flex"); };
-    window.closeCartDrawer = () => { const d = $("cartDrawer"); d.classList.add("hidden"); d.classList.remove("flex"); };
-    window.toggleAddress = () => { $("customerAddress").classList.toggle("hidden", $("deliveryType").value !== "delivery"); };
-
-    function readCustomer() {
-      const name = $("customerName").value.trim();
-      const phone = $("customerPhone").value.replace(/[\s.-]/g, "");
-      const deliveryType = $("deliveryType").value;
-      const address = $("customerAddress").value.trim();
-      return { name, phone, deliveryType, address };
-    }
-
-    /* ---------- الفاتورة والطلب ---------- */
-    window.openInvoiceModal = (order) => {
-      let data;
-      if (order) data = order;
-      else {
-        if (!cart.length) return alert(t("empty"));
-        const c = readCustomer();
-        data = { customerName: c.name, customerPhone: c.phone, deliveryType: c.deliveryType, address: c.address,
-          items: cart.map(({ name, price, qty }) => ({ name, price, qty })), total: calcTotal(), createdAt: Date.now() };
-      }
-      $("invMeta").textContent = new Date(data.createdAt).toLocaleString("ar-DZ") + (data.id ? ` — رقم: ${data.id.slice(0, 6)}` : "");
-      $("invCustomer").innerHTML = `الزبون: <b>${esc(data.customerName || "-")}</b> — الهاتف: <b>${esc(data.customerPhone || "-")}</b><br>` +
-        (data.deliveryType === "delivery" ? `التوصيل إلى: ${esc(data.address)}` : "استلام من المكتبة");
-      $("invItems").innerHTML = data.items.map((i) => `
-        <div class="flex items-center justify-between border-b pb-1">
-          <span>${esc(i.name)} <span class="text-slate-500">(${esc(i.price)} دج × ${esc(i.qty)})</span></span>
-          <b>${(Number(i.price) || 0) * (Number(i.qty) || 1)} دج</b>
-        </div>`).join("");
-      $("invTotal").textContent = `${data.total} دج`;
-
-      const wa = $("waBtn");
-      if (/^\d{10,15}$/.test(WHATSAPP_NUMBER) && !order) {
-        const lines = data.items.map((i) => `• ${i.name} ×${i.qty}`).join("\n");
-        const msg = `طلب جديد من ${data.customerName} (${data.customerPhone})\n${data.deliveryType === "delivery" ? "توصيل: " + data.address : "استلام من المكتبة"}\n${lines}\nالمجموع: ${data.total} دج`;
-        wa.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-        wa.classList.toggle("hidden", !lastOrder);
-      } else wa.classList.add("hidden");
-
-      const m = $("invoiceModal"); m.classList.remove("hidden"); m.classList.add("flex");
-    };
-    window.closeInvoiceModal = () => { const m = $("invoiceModal"); m.classList.add("hidden"); m.classList.remove("flex"); };
-
-    window.submitOrder = async () => {
-      if (!cart.length) return alert(t("empty"));
-      const c = readCustomer();
-      if (c.name.length < 3) return alert("يرجى إدخال الاسم الكامل");
-      if (!/^(0|\+213)[567]\d{8}$/.test(c.phone) && !/^0[2-4]\d{7,8}$/.test(c.phone)) return alert("رقم الهاتف غير صالح (مثال: 0555123456)");
-      if (c.deliveryType === "delivery" && c.address.length < 5) return alert("يرجى إدخال عنوان التوصيل");
-
-      const order = {
-        customerName: c.name, customerPhone: c.phone, deliveryType: c.deliveryType, address: c.address,
-        items: cart.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
-        total: calcTotal(), status: "جديد", createdAt: Date.now()
-      };
-      const btn = $("submitBtn"); btn.disabled = true;
-      try {
-        const ref = await addDoc(collection(db, "orders"), order);
-        lastOrder = { ...order, id: ref.id };
-        closeCartDrawer();
-        window.openInvoiceModal({ ...lastOrder });
-        if (/^\d{10,15}$/.test(WHATSAPP_NUMBER)) {
-          const lines = order.items.map((i) => `• ${i.name} ×${i.qty}`).join("\n");
-          const msg = `طلب جديد #${ref.id.slice(0, 6)} من ${order.customerName} (${order.customerPhone})\n${order.deliveryType === "delivery" ? "توصيل: " + order.address : "استلام من المكتبة"}\n${lines}\nالمجموع: ${order.total} دج`;
-          $("waBtn").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-          $("waBtn").classList.remove("hidden");
-        }
-        cart = []; renderCart();
-        $("customerName").value = ""; $("customerPhone").value = ""; $("customerAddress").value = "";
-      } catch (err) {
-        console.error(err);
-        alert("تعذر إرسال الطلب. حاول مرة أخرى أو اتصل بالمكتبة.");
-      } finally { btn.disabled = false; }
-    };
-
-    /* ---------- لوحة التحكم ---------- */
-    window.viewOrder = (id) => { const o = orders.find((x) => x.id === id); if (o) window.openInvoiceModal(o); };
-    window.setOrderStatus = async (id, status) => {
-      try { await updateDoc(doc(db, "orders", id), { status }); } catch (e) { console.error(e); alert("تعذر تحديث الحالة"); }
-    };
-    window.deleteOrder = async (id) => {
-      if (!confirm("حذف هذه الطلبية؟")) return;
-      try { await deleteDoc(doc(db, "orders", id)); } catch (e) { console.error(e); alert("تعذر الحذف"); }
-    };
-
-    window.handleModeButtonClick = () => {
-      if (isAdmin) return window.switchMode("admin");
-      const m = $("pinModal"); m.classList.remove("hidden"); m.classList.add("flex");
-      $("adminPass").focus();
-    };
-    window.closePinModal = () => {
-      const m = $("pinModal"); m.classList.add("hidden"); m.classList.remove("flex");
-      $("adminPass").value = "";
-    };
-    window.verifyPin = async () => {
-      try {
-        await signInWithEmailAndPassword(auth, ADMIN_EMAIL, $("adminPass").value);
-        closePinModal();
-      } catch (e) { alert("كلمة المرور غير صحيحة"); }
-    };
-    window.resetAdminPassword = async () => {
-      try {
-        await sendPasswordResetEmail(auth, ADMIN_EMAIL);
-        alert("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني: " + ADMIN_EMAIL);
-      } catch (e) {
-        console.error(e);
-        alert("تعذر إرسال الرابط (" + (e.code || "error") + "). تأكد من أن البريد مضاف في Firebase Authentication.");
-      }
-    };
-    window.adminLogout = () => signOut(auth);
-    window.switchMode = (mode) => {
-      const panel = $("adminPanel");
-      if (mode === "admin" && isAdmin) { panel.classList.remove("hidden"); panel.scrollIntoView({ behavior: "smooth" }); }
-      else panel.classList.add("hidden");
-      renderStoreProducts();
-    };
-
-    onAuthStateChanged(auth, (user) => {
-      isAdmin = !!user;
-      if (unsubOrders) { unsubOrders(); unsubOrders = null; }
-      if (isAdmin) {
-        unsubOrders = onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")),
-          (snap) => { orders = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderOrders(); },
-          (err) => { console.error(err); $("ordersList").innerHTML = "<p class='text-red-600'>لا تملك صلاحية قراءة الطلبيات (تحقق من قواعد Firestore).</p>"; });
-        window.switchMode("admin");
-        renderAdminProducts();
-      } else { orders = []; window.switchMode("store"); }
-    });
-
-    /* ---------- تحميل المنتجات ---------- */
-    onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")),
-      (snap) => {
-        products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        productsLoaded = true;
-        renderStoreProducts();
-        if (isAdmin) renderAdminProducts();
-      },
-      (err) => {
-        console.error(err);
-        productsLoaded = true;
-        $("productsGrid").innerHTML = "<p class='col-span-full text-center text-red-600 py-10'>تعذر تحميل المنتجات. تحقق من إعدادات Firebase وقواعد Firestore.</p>";
-      });
-
-    $("prodCategory").innerHTML = CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join("");
-    applyLang();
-  </script>
-</body>
-</html>
+        </div>`).join("") : "<p class='text-slate-500
