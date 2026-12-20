@@ -840,7 +840,19 @@
     };
 
     function updateCartCount() { $("cartCount").textContent = cart.reduce((s, c) => s + (c.qty || 1), 0); }
-
+let toastTimer = null;
+function showToast(msg) {
+  const el = $("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  el.classList.add("flex");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.add("hidden");
+    el.classList.remove("flex");
+  }, 2400);
+}
     window.addToCart = (id) => {
       const p = products.find((x) => x.id === id);
       if (!p) return;
