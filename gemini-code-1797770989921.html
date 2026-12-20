@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتبة الإخوة براهيمي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="bg-blue-700 text-white shadow">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-2xl font-bold">مكتبة الإخوة براهيمي</h1>
+        <p class="text-sm text-blue-100">كتب • أدوات مدرسية • مستلزمات مكتبية</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="langBtn" onclick="toggleLang()" class="bg-blue-900 hover:bg-blue-950 px-3 py-2 rounded-lg text-sm font-semibold">FR</button>
+        <button onclick="openCartDrawer()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-2 rounded-lg text-sm font-bold">
+          السلة (<span id="cartCount">0</span>)
+        </button>
+        <button onclick="handleModeButtonClick()" class="bg-white hover:bg-slate-100 text-blue-900 px-4 py-2 rounded-lg text-sm font-bold">
+          لوحة التحكم
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="bg-blue-600 text-white py-10 px-4">
+    <div class="max-w-4xl mx-auto text-center space-y-4">
+      <span class="inline-block bg-amber-400/20 border border-amber-300/40 text-amber-200 px-3 py-1 rounded-full text-sm">
+        اطلب الآن واستلم من المكتبة أو بالتوصيل
+      </span>
+      <h2 class="text-3xl font-extrabold">مكتبة الإخوة براهيمي</h2>
+      <p class="text-blue-100">كل ما تحتاجه من كتب، أدوات مدرسية، حقائب ومستلزمات مكتبية</p>
+      <input
+        id="searchInput"
+        type="text"
+        oninput="renderStoreProducts()"
+        placeholder="ابحث عن كتاب، كراس، قلم، حقيبة..."
+        class="w-full max-w-xl mx-auto block rounded-xl px-4 py-3 text-slate-900 focus:outline-none"
+      />
+    </div>
+  </section>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-xl font-bold">المنتجات المتوفرة</h3>
+      <span id="productsCount" class="bg-slate-200 text-slate-800 px-3 py-1 rounded-full text-sm font-bold">0</span>
+    </div>
+    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  <!-- نافذة رمز لوحة التحكم -->
+  <div id="pinModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-sm space-y-4 shadow-xl">
+      <h4 class="text-lg font-bold">دخول لوحة التحكم</h4>
+      <input id="pinInput" type="password" placeholder="أدخل الرمز (1234)" class="w-full border rounded-lg px-3 py-2" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closePinModal()" class="px-4 py-2 rounded-lg bg-slate-200">إلغاء</button>
+        <button onclick="verifyPin()" class="px-4 py-2 rounded-lg bg-blue-700 text-white font-bold">دخول</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- لوحة التحكم -->
+  <section id="adminPanel" class="hidden max-w-6xl mx-auto px-4 pb-12">
+    <div class="bg-white border rounded-2xl p-6 space-y-6 shadow-sm">
+      <div class="flex items-center justify-between">
+        <h4 class="text-xl font-bold text-blue-900">إدارة المنتجات والطلبيات</h4>
+        <button onclick="switchMode('store')" class="text-sm bg-slate-200 px-3 py-1.5 rounded-lg">العودة للمتجر</button>
+      </div>
+      <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input id="prodName" required placeholder="اسم المنتج (مثال: كراس 96 صفحة)" class="border rounded-lg px-3 py-2" />
+        <input id="prodPrice" type="number" step="0.01" required placeholder="السعر (دج)" class="border rounded-lg px-3 py-2" />
+        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg px-4 py-2">
+          إضافة منتج
+        </button>
+      </form>
+      <div>
+        <h5 class="font-bold mb-2">الطلبيات الواردة</h5>
+        <div id="ordersList" class="space-y-2 text-sm text-slate-700"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- سلة التسوق -->
+  <div id="cartDrawer" class="fixed inset-0 bg-black/50 hidden justify-end z-50">
+    <div class="bg-white w-full max-w-md h-full p-6 flex flex-col justify-between">
+      <div class="space-y-4 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h4 class="text-lg font-bold">سلة التسوق</h4>
+          <button onclick="closeCartDrawer()" class="text-slate-500 font-bold">✕</button>
+        </div>
+        <div id="cartItems" class="space-y-2"></div>
+      </div>
+      <div class="space-y-2 pt-4 border-t">
+        <input id="customerName" placeholder="الاسم الكامل" class="w-full border rounded-lg px-3 py-2" />
+        <input id="customerPhone" placeholder="رقم الهاتف" class="w-full border rounded-lg px-3 py-2" />
+        <button onclick="submitOrder()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg">
+          تأكيد الطلب
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "PUT_YOUR_API_KEY",
+      authDomain: "library-brothers-brahimi23.firebaseapp.com",
+      projectId: "library-brothers-brahimi23",
+      storageBucket: "library-brothers-brahimi23.appspot.com",
+      messagingSenderId: "PUT_YOUR_SENDER_ID",
+      appId: "PUT_YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let products = [];
+    let cart = [];
+    let isAdminUnlocked = false;
+    let lang = "ar";
+
+    window.toggleLang = () => {
+      lang = lang === "ar" ? "fr" : "ar";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = lang === "ar" ? "FR" : "AR";
+    };
+
+    window.handleModeButtonClick = () => {
+      if (isAdminUnlocked) {
+        window.switchMode("admin");
+        return;
+      }
+      const modal = document.getElementById("pinModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("pinInput").focus();
+    };
+
+    window.closePinModal = () => {
+      const modal = document.getElementById("pinModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("pinInput").value = "";
+    };
+
+    window.verifyPin = () => {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin === "1234") {
+        isAdminUnlocked = true;
+        window.closePinModal();
+        window.switchMode("admin");
+      } else {
+        alert("الرمز غير صحيح");
+      }
+    };
+
+    window.switchMode = (mode) => {
+      const adminPanel = document.getElementById("adminPanel");
+      if (mode === "admin" && isAdminUnlocked) {
+        adminPanel.classList.remove("hidden");
+        adminPanel.scrollIntoView({ behavior: "smooth" });
+      } else {
+        adminPanel.classList.add("hidden");
+      }
+    };
+
+    window.addProduct = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("prodName").value.trim();
+      const price = Number(document.getElementById("prodPrice").value);
+      if (!name || !price) return;
+      await addDoc(collection(db, "products"), { name, price, createdAt: Date.now() });
+      e.target.reset();
+      alert("تمت إضافة المنتج إلى Firestore");
+    };
+
+    window.addToCart = (id) => {
+      const item = products.find((p) => p.id === id);
+      if (!item) return;
+      cart.push(item);
+      document.getElementById("cartCount").textContent = cart.length;
+      renderCart();
+    };
+
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      box.innerHTML = cart.length
+        ? cart.map((c) => `<div class="p-2 bg-slate-100 rounded flex justify-between"><span>${c.name}</span><b>${c.price} دج</b></div>`).join("")
+        : "<p class='text-slate-500 text-sm'>السلة فارغة</p>";
+    }
+
+    window.openCartDrawer = () => {
+      const d = document.getElementById("cartDrawer");
+      d.classList.remove("hidden");
+      d.classList.add("flex");
+      renderCart();
+    };
+
+    window.closeCartDrawer = () => {
+      const d = document.getElementById("cartDrawer");
+      d.classList.add("hidden");
+      d.classList.remove("flex");
+    };
+
+    window.submitOrder = async () => {
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      if (!name || !phone || !cart.length) {
+        alert("أدخل الاسم والهاتف وأضف منتجاً واحداً على الأقل");
+        return;
+      }
+      await addDoc(collection(db, "orders"), {
+        customerName: name,
+        customerPhone: phone,
+        items: cart,
+        createdAt: Date.now()
+      });
+      cart = [];
+      document.getElementById("cartCount").textContent = "0";
+      document.getElementById("customerName").value = "";
+      document.getElementById("customerPhone").value = "";
+      window.closeCartDrawer();
+      alert("تم إرسال طلبك بنجاح");
+    };
+
+    window.renderStoreProducts = () => {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = products.filter((p) => (p.name || "").toLowerCase().includes(q));
+      document.getElementById("productsCount").textContent = filtered.length;
+      document.getElementById("productsGrid").innerHTML = filtered.length
+        ? filtered.map((p) => `
+            <div class="bg-white border rounded-xl p-4 flex flex-col justify-between gap-4 shadow-sm">
+              <div>
+                <h4 class="font-bold text-lg">${p.name}</h4>
+                <p class="text-blue-700 font-extrabold mt-1">${p.price} دج</p>
+              </div>
+              <button onclick="addToCart('${p.id}')" class="bg-blue-700 hover:bg-blue-800 text-white py-2 rounded-lg font-bold">
+                أضف إلى السلة
+              </button>
+            </div>
+          `).join("")
+        : "<p class='text-slate-500 col-span-full'>لا توجد منتجات مطابقة حالياً.</p>";
+    };
+
+    onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
+      products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      window.renderStoreProducts();
+    });
+
+    onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => {
+      const orders = snap.docs.map((d) => d.data());
+      document.getElementById("ordersList").innerHTML = orders.length
+        ? orders.map((o) => `<div class="p-3 bg-slate-50 border rounded-lg"><b>${o.customerName}</b> — ${o.customerPhone} (${(o.items || []).length} منتجات)</div>`).join("")
+        : "<p class='text-slate-500'>لا توجد طلبيات بعد.</p>";
+    });
+  </script>
+</body>
+</html>
