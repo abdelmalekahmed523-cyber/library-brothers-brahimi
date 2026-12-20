@@ -2,89 +2,413 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مكتبة الإخوة براهيمي</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="مكتبة ووراقة الإخوة براهيمي (Librairie Les Frères Brahimi) — مكتبة عائلية تأسست سنة 2023 بإدارة كمال براهيمي وابنيه عبد المالك وفؤاد، وبمشاركة إبراهيم وابن العم يوسف." />
+  <title>مكتبة الإخوة براهيمي | Librairie Les Frères Brahimi</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            amiri: ['Amiri', 'serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            walnut: '#24150e',
+            wood: '#3a2216',
+            amberGlow: '#d99b43',
+            royal: '#1d4ed8',
+            cream: '#f7efe2',
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    body {
+      background-color: #f7efe2;
+      color: #24150e;
+      overflow-x: hidden;
+      padding-bottom: var(--safe-bottom);
+    }
+
+    .hero-banner {
+      position: relative;
+      background:
+        radial-gradient(circle at 18% 25%, rgba(217, 155, 67, 0.28), transparent 42%),
+        radial-gradient(circle at 82% 20%, rgba(29, 78, 216, 0.22), transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(180, 108, 38, 0.26), transparent 52%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(58, 34, 22, 0.72) 0px,
+          rgba(58, 34, 22, 0.72) 26px,
+          rgba(32, 18, 12, 0.85) 26px,
+          rgba(32, 18, 12, 0.85) 34px,
+          rgba(96, 56, 28, 0.65) 34px,
+          rgba(96, 56, 28, 0.65) 60px
+        ),
+        linear-gradient(135deg, #1b0f0a 0%, #341e14 48%, #1d110b 100%);
+      isolation: isolate;
+    }
+
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      background: radial-gradient(circle at center, rgba(24, 14, 9, 0.38) 0%, rgba(14, 8, 5, 0.84) 100%);
+      z-index: -1;
+    }
+
+    .bokeh-dot {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      filter: blur(6px);
+      animation: floatBokeh 9s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatBokeh {
+      0% { transform: translateY(0px) scale(1); opacity: 0.45; }
+      100% { transform: translateY(-16px) scale(1.12); opacity: 0.8; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bokeh-dot, .cta-btn {
+        animation: none !important;
+        transition: none !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+
+    .cta-btn {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.35);
+    }
+
     @media print {
       body * { visibility: hidden; }
       #invoiceModal, #invoiceModal * { visibility: visible; }
       #invoiceModal { position: static; inset: auto; background: white; padding: 0; }
       .no-print { display: none !important; }
     }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #efe4d2; }
+    ::-webkit-scrollbar-thumb { background: #8c5a32; border-radius: 9999px; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900">
-  <header class="bg-blue-700 text-white shadow">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <img id="brandLogo" src="./logo.webp"
-          data-fb-logo="https://scontent.fqfd1-2.fna.fbcdn.net/v/t39.30808-6/815209448_1120896860893085_4335882176324401110_n.jpg?stp=dst-jpg_tt6&amp;cstp=mx1600x1600&amp;ctp=s1600x1600&amp;_nc_cat=110&amp;_nc_map=urlgen_bucketless&amp;ccb=1-7&amp;_nc_sid=6ee11a&amp;_nc_ohc=IJweDQ9LwXYQ7kNvwF7Y6yg&amp;_nc_oc=AdpKNDSKiYfO7tZcL4-J91DASGIryn85A3hiM_UZQSWoxZAL7pChApc-ot81xz_2LpQ&amp;_nc_zt=23&amp;_nc_ht=scontent.fqfd1-2.fna&amp;_nc_gid=-UMcd8EtudUt8Pym2zY68A&amp;_nc_ss=7b3a8&amp;oh=00_AQWj5xftP8rvR_vNsqdbI_ipOkXh4ssCN0GV9sbE0-3Sag&amp;oe=6B2DF163"
-          alt="مكتبة الإخوة براهيمي"
-          class="w-12 h-12 rounded-full object-cover border-2 border-white bg-yellow-300"
-          onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.dataset.fbLogo;}else{this.style.display='none';document.getElementById('logoFallback').classList.remove('hidden');}" />
-        <div id="logoFallback" class="hidden w-12 h-12 rounded-full bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center border-2 border-white">ب</div>
-        <div>
-          <h1 class="text-2xl font-bold" data-i18n="title">مكتبة الإخوة براهيمي</h1>
-          <p class="text-sm text-blue-100" data-i18n="tagline">كتب • أدوات مدرسية • مستلزمات مكتبية</p>
+<body class="selection:bg-amber-500/30 selection:text-walnut">
+
+  <!-- ==================== 1. HERO BANNER ==================== -->
+  <header class="hero-banner text-cream border-b-4 border-amber-500/70" style="padding-top: calc(1.25rem + var(--safe-top));">
+    <span class="bokeh-dot w-28 h-28 bg-amber-400/25 top-10 right-[12%]" style="animation-delay: 0s;"></span>
+    <span class="bokeh-dot w-20 h-20 bg-blue-500/25 top-28 left-[16%]" style="animation-delay: 2s;"></span>
+    <span class="bokeh-dot w-36 h-36 bg-amber-600/20 bottom-8 right-[35%]" style="animation-delay: 4s;"></span>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
+      <!-- Top Bar: Emblem, Nav, Lang, Cart, Admin -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div class="flex items-center gap-3.5">
+          <img
+            id="brandLogo"
+            src="./logo.webp"
+            data-fb-logo="https://scontent.fqfd1-2.fna.fbcdn.net/v/t39.30808-6/815209448_1120896860893085_4335882176324401110_n.jpg?stp=dst-jpg_tt6&amp;cstp=mx1600x1600&amp;ctp=s1600x1600&amp;_nc_cat=110&amp;_nc_map=urlgen_bucketless&amp;ccb=1-7&amp;_nc_sid=6ee11a&amp;_nc_ohc=IJweDQ9LwXYQ7kNvwF7Y6yg&amp;_nc_oc=AdpKNDSKiYfO7tZcL4-J91DASGIryn85A3hiM_UZQSWoxZAL7pChApc-ot81xz_2LpQ&amp;_nc_zt=23&amp;_nc_ht=scontent.fqfd1-2.fna&amp;_nc_gid=-UMcd8EtudUt8Pym2zY68A&amp;_nc_ss=7b3a8&amp;oh=00_AQWj5xftP8rvR_vNsqdbI_ipOkXh4ssCN0GV9sbE0-3Sag&amp;oe=6B2DF163"
+            alt="مكتبة الإخوة براهيمي"
+            class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-amber-300 bg-amber-300 shadow-xl shrink-0"
+            onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.dataset.fbLogo;}else{this.style.display='none';document.getElementById('logoFallback').classList.remove('hidden');}"
+          />
+          <div id="logoFallback" class="hidden w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-400 text-walnut font-extrabold flex items-center justify-center border-2 border-amber-200 shrink-0">ب</div>
+
+          <div>
+            <span class="inline-block text-xs font-bold tracking-wide px-3 py-1 rounded-full bg-blue-700/80 text-amber-100 border border-amber-300/30 mb-1" data-i18n="heroBadge">
+              Librairie Les Frères Brahimi • منذ 2023
+            </span>
+            <p class="text-xs sm:text-sm text-amber-100/85" data-i18n="tagline">مكتبة ووراقة عائلية • كتب، أدوات مدرسية ومستلزمات مكتبية</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <nav aria-label="التنقل السريع" class="hidden md:flex items-center gap-2 text-sm font-medium ml-1">
+            <a href="#history" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream transition" data-i18n="navHistory">تاريخنا</a>
+            <a href="#store" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream transition" data-i18n="navStore">المنتجات</a>
+            <a href="#comments" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream transition" data-i18n="navComments">آراء الزبائن</a>
+          </nav>
+
+          <button id="langBtn" onclick="toggleLang()" class="bg-white/15 hover:bg-white/25 text-cream px-3 py-2 rounded-xl text-sm font-bold border border-amber-200/30">FR</button>
+          <button onclick="openCartDrawer()" class="bg-amber-500 hover:bg-amber-400 text-walnut px-4 py-2 rounded-xl text-sm font-extrabold shadow">
+            <span data-i18n="cart">السلة</span> (<span id="cartCount">0</span>)
+          </button>
+          <button onclick="handleModeButtonClick()" class="bg-blue-700 hover:bg-blue-600 text-white px-4 py-2 rounded-xl text-sm font-bold border border-blue-300/30" data-i18n="admin">خاص</button>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="langBtn" onclick="toggleLang()" class="bg-blue-900 hover:bg-blue-950 px-3 py-2 rounded-lg text-sm font-semibold">FR</button>
-        <button onclick="openCartDrawer()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 py-2 rounded-lg text-sm font-bold">
-          <span data-i18n="cart">السلة</span> (<span id="cartCount">0</span>)
-        </button>
-        <button onclick="handleModeButtonClick()" class="bg-white hover:bg-slate-100 text-blue-900 px-4 py-2 rounded-lg text-sm font-bold" data-i18n="admin">خاص</button>
+
+      <!-- Main Hero Content -->
+      <div class="text-center max-w-3xl mx-auto space-y-5">
+        <h1 class="font-amiri text-4xl sm:text-5xl md:text-6xl font-bold text-amber-200 drop-shadow" data-i18n="title">
+          مكتبة الإخوة براهيمي
+        </h1>
+
+        <p class="text-base sm:text-xl text-cream/95 leading-relaxed font-medium" data-i18n="subtitle">
+          مكتبة ووراقة تجمع بين الكتب الدينية، الأدب والتاريخ، المقررات المدرسية، المحافظ والأدوات المكتبية — بروح عائلية صادقة.
+        </p>
+
+        <div class="inline-block mx-auto px-6 py-3 rounded-2xl bg-black/35 border border-amber-400/35 shadow-inner">
+          <p class="font-amiri text-2xl sm:text-3xl text-amber-300 leading-loose">
+            ﴿ اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ ﴾
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-2">
+          <a href="#store" class="cta-btn px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-walnut font-extrabold text-sm sm:text-base" data-i18n="ctaStore">
+            تصفح المنتجات والطلب
+          </a>
+          <a href="#history" class="cta-btn px-6 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white font-bold text-sm sm:text-base border border-blue-300/30" data-i18n="ctaHistory">
+            نبذة عن المكتبة
+          </a>
+          <a href="#comments" class="cta-btn px-6 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-cream font-bold text-sm sm:text-base border border-amber-200/35" data-i18n="ctaComments">
+            تعليقات الزبائن
+          </a>
+        </div>
       </div>
     </div>
   </header>
 
-  <section class="bg-blue-600 text-white py-10 px-4">
-    <div class="max-w-4xl mx-auto text-center space-y-4">
-      <span class="inline-block bg-amber-400/20 border border-amber-300/40 text-amber-200 px-3 py-1 rounded-full text-sm" data-i18n="badge">اطلب الآن واستلم من المكتبة أو بالتوصيل</span>
-      <h2 class="text-3xl font-extrabold" data-i18n="title">مكتبة الإخوة براهيمي</h2>
-      <p class="text-blue-100" data-i18n="subtitle">كل ما تحتاجه من كتب، أدوات مدرسية، حقائب ومستلزمات مكتبية</p>
-      <input id="searchInput" type="text" oninput="renderStoreProducts()"
-        data-i18n-ph="search" placeholder="ابحث عن كتاب، كراس، قلم، حقيبة..."
-        class="w-full max-w-xl mx-auto block rounded-xl px-4 py-3 text-slate-900 focus:outline-none" />
-    </div>
-  </section>
-
-  <!-- صورة الفريق الجماعية -->
-  <section class="max-w-6xl mx-auto px-4 pt-8">
-    <div class="bg-white border rounded-2xl overflow-hidden shadow-sm">
-      <div class="relative">
-        <img id="teamPhoto" src="./image_74b8a2.webp"
-          data-fb-team="https://scontent.fqfd1-1.fna.fbcdn.net/v/t39.30808-6/833199495_1132759076373530_2522746861439593886_n.jpg?stp=dst-jpg_tt6&amp;cstp=mx1920x1280&amp;ctp=p180x540&amp;_nc_cat=106&amp;_nc_map=urlgen_bucketless&amp;ccb=1-7&amp;_nc_sid=833d8c&amp;_nc_ohc=uknVTWrdflEQ7kNvwEPHK8X&amp;_nc_oc=AdqVrjASWHBtX5Fefy91BF6FC00Cz3Zz27WoalIOLK67127raqtnz1U3h-BgIXdcHsA&amp;_nc_zt=23&amp;_nc_ht=scontent.fqfd1-1.fna&amp;_nc_gid=E-G5t9_LbTWL-zQFuBgXKA&amp;_nc_ss=7b3a8&amp;oh=00_AQUBklncfDtyyJVqAIHlNeqqkuxdsAnjMgEjU2bA6EkLpA&amp;oe=6B2E2452"
-          alt="فريق مكتبة ووراقة الإخوة براهيمي: الأب كمال براهيمي، عبد المالك، فؤاد، إبراهيم، ويوسف"
-          class="w-full max-h-[460px] object-cover object-top bg-slate-100"
-          onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.dataset.fbTeam;}else{this.style.display='none';document.getElementById('teamPhotoFallback').classList.remove('hidden');}" />
-        <div id="teamPhotoFallback" class="hidden py-12 px-4 text-center text-slate-500 bg-slate-100">
-          ضع الصورة الجماعية باسم <code class="font-mono">image_74b8a2.webp</code> بجانب ملف HTML.
+  <main>
+    <!-- ==================== 2. TEAM PHOTO & HISTORY ==================== -->
+    <section id="history" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
+      <!-- Team Group Photo -->
+      <div class="bg-white/90 backdrop-blur rounded-3xl border border-amber-900/15 overflow-hidden shadow-xl shadow-walnut/5">
+        <div class="relative">
+          <img
+            id="teamPhoto"
+            src="./image_74b8a2.webp"
+            data-fb-team="https://scontent.fqfd1-1.fna.fbcdn.net/v/t39.30808-6/833199495_1132759076373530_2522746861439593886_n.jpg?stp=dst-jpg_tt6&amp;cstp=mx1920x1280&amp;ctp=p180x540&amp;_nc_cat=106&amp;_nc_map=urlgen_bucketless&amp;ccb=1-7&amp;_nc_sid=833d8c&amp;_nc_ohc=uknVTWrdflEQ7kNvwEPHK8X&amp;_nc_oc=AdqVrjASWHBtX5Fefy91BF6FC00Cz3Zz27WoalIOLK67127raqtnz1U3h-BgIXdcHsA&amp;_nc_zt=23&amp;_nc_ht=scontent.fqfd1-1.fna&amp;_nc_gid=E-G5t9_LbTWL-zQFuBgXKA&amp;_nc_ss=7b3a8&amp;oh=00_AQUBklncfDtyyJVqAIHlNeqqkuxdsAnjMgEjU2bA6EkLpA&amp;oe=6B2E2452"
+            alt="فريق مكتبة ووراقة الإخوة براهيمي: الأب كمال براهيمي، عبد المالك، فؤاد، إبراهيم، ويوسف"
+            class="w-full max-h-[460px] object-cover object-top bg-slate-100"
+            onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.dataset.fbTeam;}else{this.style.display='none';document.getElementById('teamPhotoFallback').classList.remove('hidden');}"
+          />
+          <div id="teamPhotoFallback" class="hidden py-12 px-4 text-center text-wood/75 bg-[#efe4d2]">
+            ضع الصورة الجماعية باسم <code class="font-mono">image_74b8a2.webp</code> بجانب ملف HTML.
+          </div>
+        </div>
+        <div class="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 border-t border-amber-900/10 bg-[#f7efe2]/80">
+          <div>
+            <h2 class="font-bold text-walnut text-base sm:text-lg" data-i18n="teamTitle">فريق مكتبة ووراقة الإخوة براهيمي</h2>
+            <p class="text-sm text-wood/85" data-i18n="teamNames">الأب كمال براهيمي • عبد المالك • فؤاد • إبراهيم • يوسف</p>
+          </div>
+          <span class="text-xs font-extrabold bg-amber-500/20 text-wood border border-amber-600/30 px-3 py-1 rounded-full" data-i18n="since">منذ 2023</span>
         </div>
       </div>
-      <div class="p-4 flex flex-wrap items-center justify-between gap-2 border-t bg-slate-50">
+
+      <!-- Family History Card -->
+      <div class="bg-white/85 backdrop-blur rounded-3xl border border-amber-900/15 shadow-xl shadow-walnut/5 p-6 sm:p-10">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6">
+          <div>
+            <span class="inline-block text-xs font-bold text-blue-800 bg-blue-100 px-3 py-1 rounded-full mb-2" data-i18n="storyBadge">حكايتنا العائلية</span>
+            <h2 class="font-amiri text-3xl sm:text-4xl font-bold text-walnut" data-i18n="storyTitle">نبذة عن تاريخ المكتبة</h2>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs sm:text-sm font-bold">
+            <span class="px-3.5 py-2 rounded-xl bg-amber-100 text-wood border border-amber-300">الأب: كمال براهيمي</span>
+            <span class="px-3.5 py-2 rounded-xl bg-amber-100 text-wood border border-amber-300">عبد المالك</span>
+            <span class="px-3.5 py-2 rounded-xl bg-amber-100 text-wood border border-amber-300">فؤاد</span>
+            <span class="px-3.5 py-2 rounded-xl bg-amber-100 text-wood border border-amber-300">إبراهيم</span>
+            <span class="px-3.5 py-2 rounded-xl bg-amber-100 text-wood border border-amber-300">ابن العم يوسف</span>
+          </div>
+        </div>
+
+        <p class="text-base sm:text-lg text-wood/95 leading-relaxed mb-8" data-i18n="storyBody">
+          افتُتحت <strong>مكتبة ووراقة الإخوة براهيمي</strong> سنة <strong>2023</strong> كمشروع عائلي يجمع بين خبرة وحكمة الأب <strong>كمال براهيمي</strong> وحيوية ابنيه <strong>عبد المالك</strong> و<strong>فؤاد</strong>، وبمشاركة <strong>إبراهيم</strong> وابن العم <strong>يوسف</strong>. منذ اليوم الأول، حرصنا على حسن الاستقبال، الأمانة في الترشيح، وتوفير الكتب والمستلزمات المدرسية والمكتبية — وهو ما جعل محبتكم وثقتكم أكبر مكسب لنا.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="rounded-2xl bg-[#f7efe2] border border-amber-900/15 p-4">
+            <span class="text-xs font-extrabold text-amber-700">2023 • البداية</span>
+            <h3 class="font-bold text-walnut mt-1 mb-1">انطلاقة عائلية</h3>
+            <p class="text-sm text-wood/80">تأسيس المكتبة والوراقة لخدمة التلاميذ والقرّاء في الحي.</p>
+          </div>
+          <div class="rounded-2xl bg-[#f7efe2] border border-amber-900/15 p-4">
+            <span class="text-xs font-extrabold text-blue-800">فريق متكامل</span>
+            <h3 class="font-bold text-walnut mt-1 mb-1">يد واحدة</h3>
+            <p class="text-sm text-wood/80">كمال، عبد المالك، فؤاد، إبراهيم ويوسف في خدمة الزبائن يومياً.</p>
+          </div>
+          <div class="rounded-2xl bg-[#f7efe2] border border-amber-900/15 p-4">
+            <span class="text-xs font-extrabold text-amber-700">توسّع المجموعات</span>
+            <h3 class="font-bold text-walnut mt-1 mb-1">كتب ووراقة</h3>
+            <p class="text-sm text-wood/80">روايات، كتب مدرسية وخارجية، محافظ وأدوات مكتبية متنوعة.</p>
+          </div>
+          <div class="rounded-2xl bg-[#f7efe2] border border-amber-900/15 p-4">
+            <span class="text-xs font-extrabold text-blue-800">اليوم والغد</span>
+            <h3 class="font-bold text-walnut mt-1 mb-1">محبة وثقة متجددة</h3>
+            <p class="text-sm text-wood/80">استلام مباشر من المكتبة أو توصيل مع إصدار فاتورة واضحة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. STORE & FIREBASE PRODUCTS ==================== -->
+    <section id="store" class="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div class="bg-white/90 backdrop-blur rounded-3xl border border-amber-900/15 shadow-xl shadow-walnut/5 p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block text-xs font-bold text-amber-900 bg-amber-100 px-3 py-1 rounded-full mb-1" data-i18n="badge">اطلب الآن واستلم من المكتبة أو بالتوصيل</span>
+            <h2 class="font-amiri text-3xl sm:text-4xl font-bold text-walnut" data-i18n="available">المنتجات المتوفرة</h2>
+          </div>
+          <div class="flex items-center gap-3 w-full md:w-auto">
+            <input
+              id="searchInput"
+              type="text"
+              oninput="renderStoreProducts()"
+              data-i18n-ph="search"
+              placeholder="ابحث عن كتاب، كراس، قلم، حقيبة..."
+              class="w-full md:w-80 rounded-xl border border-amber-900/20 bg-[#f7efe2] px-4 py-2.5 text-sm text-walnut focus:outline-none focus:ring-2 focus:ring-amber-500"
+            />
+            <span id="productsCount" class="bg-walnut text-amber-200 px-3.5 py-2 rounded-xl text-sm font-bold shrink-0">0</span>
+          </div>
+        </div>
+
+        <div id="categoriesBar" class="flex flex-wrap gap-2"></div>
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ADMIN PANEL ==================== -->
+    <section id="adminPanel" class="hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+      <div class="bg-white border border-amber-900/20 rounded-3xl p-6 space-y-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-xl font-bold text-blue-900">إدارة المنتجات والطلبيات</h3>
+          <div class="flex gap-2">
+            <button onclick="adminLogout()" class="text-sm bg-red-100 text-red-700 px-3 py-1.5 rounded-lg font-bold">تسجيل الخروج</button>
+            <button onclick="switchMode('store')" class="text-sm bg-slate-200 px-3 py-1.5 rounded-lg font-bold">العودة للمتجر</button>
+          </div>
+        </div>
+        <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+          <input type="file" id="prodImageFile" accept="image/*" class="border rounded-xl px-3 py-2 bg-white text-sm" />
+          <select id="prodCategory" class="border rounded-xl px-3 py-2 bg-white"></select>
+          <input id="prodName" required placeholder="اسم المنتج (مثال: كراس 96 صفحة)" class="border rounded-xl px-3 py-2" />
+          <input id="prodPrice" type="number" step="0.01" min="0" required placeholder="السعر (دج)" class="border rounded-xl px-3 py-2" />
+          <button id="addProdBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-4 py-2">إضافة منتج</button>
+        </form>
         <div>
-          <h3 class="font-bold text-blue-900" data-i18n="teamTitle">فريق مكتبة ووراقة الإخوة براهيمي</h3>
-          <p class="text-sm text-slate-600" data-i18n="teamNames">الأب كمال براهيمي • عبد المالك • فؤاد • إبراهيم • يوسف</p>
+          <h4 class="font-bold mb-2">إدارة المنتجات الحالية</h4>
+          <div id="adminProductsList" class="space-y-2 text-sm text-slate-700 mb-6"></div>
+          <h4 class="font-bold mb-2">الطلبيات الواردة</h4>
+          <div id="ordersList" class="space-y-2 text-sm text-slate-700"></div>
         </div>
-        <span class="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full" data-i18n="since">منذ 2023</span>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <main class="max-w-6xl mx-auto px-4 py-8">
-    <div id="categoriesBar" class="flex flex-wrap gap-2 mb-6"></div>
-    <div class="flex items-center justify-between mb-6">
-      <h3 class="text-xl font-bold" data-i18n="available">المنتجات المتوفرة</h3>
-      <span id="productsCount" class="bg-slate-200 text-slate-800 px-3 py-1 rounded-full text-sm font-bold">0</span>
-    </div>
-    <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    <!-- ==================== 5. GRATITUDE & COMMENTS ==================== -->
+    <section id="comments" class="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+      <div class="rounded-3xl bg-gradient-to-br from-walnut via-wood to-[#2b1810] text-cream p-6 sm:p-10 shadow-2xl border border-amber-400/30">
+        <div class="max-w-3xl mb-8">
+          <span class="inline-block text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 mb-3">
+            كلمة شكر وامتنان
+          </span>
+          <h2 class="font-amiri text-3xl sm:text-4xl font-bold text-amber-200 mb-3">
+            شكراً لزبائننا الكرام على محبتكم وثقتكم منذ 2023
+          </h2>
+          <p class="text-sm sm:text-base text-cream/90 leading-relaxed">
+            كل زيارة، وسؤال، ودعوة صادقة منكم هي أغلى ما كسبته مكتبة الإخوة براهيمي. نرحّب بتعليقاتكم أسفل الصفحة: <strong>ما هو أول كتاب اقتنيتموه من المكتبة؟ وما العناوين التي تحبون توفرها في الكتالوغ القادم؟</strong>
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <form id="commentForm" class="lg:col-span-5 bg-white/10 backdrop-blur rounded-2xl p-5 sm:p-6 border border-amber-200/20 space-y-4">
+            <h3 class="font-bold text-lg text-amber-200">أضف تعليقك أو اقتراحك</h3>
+
+            <div>
+              <label for="readerName" class="block text-xs sm:text-sm text-amber-100 mb-1">الاسم الكريم *</label>
+              <input id="readerName" type="text" required maxlength="60" placeholder="مثال: يوسف بن علي"
+                class="w-full rounded-xl bg-[#f7efe2] text-walnut px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+
+            <div>
+              <label for="firstBook" class="block text-xs sm:text-sm text-amber-100 mb-1">أول كتاب اقتنيته / ترشيحك للكتالوغ</label>
+              <input id="firstBook" type="text" maxlength="90" placeholder="مثال: رياض الصالحين — وأقترح كتب السيرة"
+                class="w-full rounded-xl bg-[#f7efe2] text-walnut px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+
+            <div>
+              <label for="commentRating" class="block text-xs sm:text-sm text-amber-100 mb-1">التقييم</label>
+              <select id="commentRating" class="w-full rounded-xl bg-[#f7efe2] text-walnut px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <option value="5">★★★★★ (5/5 — ممتاز)</option>
+                <option value="4">★★★★☆ (4/5 — جيد جداً)</option>
+                <option value="3">★★★☆☆ (3/5 — جيد)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="commentText" class="block text-xs sm:text-sm text-amber-100 mb-1">تعليقك *</label>
+              <textarea id="commentText" required rows="3" maxlength="500" placeholder="اكتب كلمتك لفريق المكتبة أو الكتاب الذي تبحث عنه..."
+                class="w-full rounded-xl bg-[#f7efe2] text-walnut px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+            </div>
+
+            <div id="commentFeedback" class="hidden text-xs font-bold px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"></div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-walnut font-extrabold text-sm transition">
+              نشر التعليق
+            </button>
+          </form>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="font-bold text-lg text-amber-200">
+                تعليقات الزبائن (<span id="commentsCount">0</span>)
+              </h3>
+              <select id="commentFilter" class="rounded-xl bg-white/15 text-cream border border-amber-200/30 px-3 py-2 text-xs sm:text-sm focus:outline-none">
+                <option value="all" class="text-walnut">كل التقييمات</option>
+                <option value="5" class="text-walnut">5 نجوم فقط</option>
+                <option value="4" class="text-walnut">4 نجوم فأعلى</option>
+              </select>
+            </div>
+
+            <div id="commentsList" class="space-y-3 max-h-[540px] overflow-y-auto pl-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="text-center text-xs text-slate-500 py-6">© مكتبة ووراقة الإخوة براهيمي</footer>
+  <!-- ==================== 6. FOOTER ==================== -->
+  <footer class="bg-[#180e09] text-amber-100/85 border-t border-amber-500/30" style="padding-bottom: calc(1.75rem + var(--safe-bottom));">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
+      <div>
+        <p class="font-amiri text-xl text-amber-300 font-bold">مكتبة ووراقة الإخوة براهيمي • Librairie Les Frères Brahimi</p>
+        <p class="text-xs sm:text-sm text-amber-100/70 mt-1">
+          تأسست 2023 — كمال براهيمي، عبد المالك، فؤاد، إبراهيم وابن العم يوسف • طلب عبر السلة وواتساب
+        </p>
+      </div>
+      <div class="flex items-center gap-3 text-xs sm:text-sm">
+        <a href="#history" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition">تاريخنا</a>
+        <a href="#store" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition">المنتجات</a>
+        <a href="#comments" class="px-3.5 py-2 rounded-xl bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 transition">التعليقات</a>
+      </div>
+    </div>
+  </footer>
 
-  <!-- تسجيل دخول المدير -->
+  <!-- ==================== ADMIN PIN MODAL ==================== -->
   <div id="pinModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-6 w-full max-w-sm space-y-3 shadow-xl">
       <h4 class="text-lg font-bold">دخول لوحة التحكم</h4>
@@ -97,9 +421,627 @@
     </div>
   </div>
 
-  <section id="adminPanel" class="hidden max-w-6xl mx-auto px-4 pb-12">
-    <div class="bg-white border rounded-2xl p-6 space-y-6 shadow-sm">
-      <div class="flex items-center justify-between">
-        <h4 class="text-xl font-bold text-blue-900">إدارة المنتجات والطلبيات</h4>
-        <div class="flex gap-2">
-          <button onclick="adminLogout()" class="text-sm bg-red-100 text-red-700 px-3 py-1
+  <!-- ==================== CART DRAWER ==================== -->
+  <div id="cartDrawer" class="fixed inset-0 bg-black/50 hidden justify-end z-50">
+    <div class="bg-white w-full max-w-md h-full p-6 flex flex-col justify-between overflow-y-auto">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-lg font-bold" data-i18n="cartTitle">سلة التسوق</h4>
+          <button onclick="closeCartDrawer()" class="text-slate-500 font-bold">✕</button>
+        </div>
+        <div id="cartItems" class="space-y-2"></div>
+        <div class="flex items-center justify-between pt-3 border-t font-bold text-base">
+          <span data-i18n="total">المجموع:</span>
+          <span id="cartTotal">0 دج</span>
+        </div>
+      </div>
+      <div class="space-y-2 pt-4 border-t">
+        <input id="customerName" data-i18n-ph="name" placeholder="الاسم الكامل" class="w-full border rounded-lg px-3 py-2" />
+        <input id="customerPhone" inputmode="tel" data-i18n-ph="phone" placeholder="رقم الهاتف (مثال: 0555123456)" class="w-full border rounded-lg px-3 py-2" />
+        <select id="deliveryType" onchange="toggleAddress()" class="w-full border rounded-lg px-3 py-2">
+          <option value="pickup" data-i18n="pickup">استلام من المكتبة</option>
+          <option value="delivery" data-i18n="delivery">توصيل</option>
+        </select>
+        <input id="customerAddress" data-i18n-ph="address" placeholder="العنوان" class="hidden w-full border rounded-lg px-3 py-2" />
+        <button onclick="openInvoiceModal(null)" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold py-2 rounded-lg" data-i18n="preview">معاينة الفاتورة</button>
+        <button id="submitBtn" onclick="submitOrder()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg" data-i18n="confirm">تأكيد الطلب وإصدار الفاتورة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INVOICE MODAL ==================== -->
+  <div id="invoiceModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl border">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div class="flex items-center gap-3">
+          <img src="./logo.webp"
+            data-fb-logo="https://scontent.fqfd1-2.fna.fbcdn.net/v/t39.30808-6/815209448_1120896860893085_4335882176324401110_n.jpg?stp=dst-jpg_tt6&amp;cstp=mx1600x1600&amp;ctp=s1600x1600&amp;_nc_cat=110&amp;_nc_map=urlgen_bucketless&amp;ccb=1-7&amp;_nc_sid=6ee11a&amp;_nc_ohc=IJweDQ9LwXYQ7kNvwF7Y6yg&amp;_nc_oc=AdpKNDSKiYfO7tZcL4-J91DASGIryn85A3hiM_UZQSWoxZAL7pChApc-ot81xz_2LpQ&amp;_nc_zt=23&amp;_nc_ht=scontent.fqfd1-2.fna&amp;_nc_gid=-UMcd8EtudUt8Pym2zY68A&amp;_nc_ss=7b3a8&amp;oh=00_AQWj5xftP8rvR_vNsqdbI_ipOkXh4ssCN0GV9sbE0-3Sag&amp;oe=6B2DF163"
+            alt="" class="w-11 h-11 rounded-full object-cover border bg-yellow-300"
+            onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.dataset.fbLogo;}else{this.style.display='none';}" />
+          <div>
+            <h4 class="text-lg font-extrabold text-blue-900">فاتورة — مكتبة الإخوة براهيمي</h4>
+            <p id="invMeta" class="text-xs text-slate-500"></p>
+          </div>
+        </div>
+        <button onclick="closeInvoiceModal()" class="no-print text-slate-500 font-bold text-lg">✕</button>
+      </div>
+      <div id="invCustomer" class="text-sm bg-slate-50 p-3 rounded-lg border"></div>
+      <div id="invItems" class="space-y-2 text-sm max-h-60 overflow-y-auto"></div>
+      <div class="flex items-center justify-between border-t pt-3 text-lg font-extrabold">
+        <span>المجموع الكلي:</span>
+        <span id="invTotal" class="text-blue-700">0 دج</span>
+      </div>
+      <div class="no-print flex flex-wrap justify-end gap-2 pt-2">
+        <a id="waBtn" target="_blank" rel="noopener" class="hidden px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">إرسال عبر واتساب</a>
+        <button onclick="closeInvoiceModal()" class="px-4 py-2 rounded-lg bg-slate-200 font-semibold">إغلاق</button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold">طباعة الفاتورة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COMMENTS SCRIPT ==================== -->
+  <script>
+    (function () {
+      const INITIAL_COMMENTS = [
+        {
+          id: "seed-1",
+          name: "أمين ب.",
+          firstBook: "الرحيق المختوم",
+          rating: 5,
+          text: "بارك الله في الحاج كمال وابنيه عبد المالك وفؤاد وإبراهيم ويوسف، استقبال راقٍ وأسعار مناسبة جداً منذ 2023.",
+          date: "منذ أسبوع"
+        },
+        {
+          id: "seed-2",
+          name: "سارة م.",
+          firstBook: "أرض زيكولا — وأقترح كتب تطوير الذات",
+          rating: 5,
+          text: "أول كتاب اقتنيته من المكتبة كان رواية ووجدت عندهم متابعة ممتازة حتى في توفير الكتب غير الموجودة.",
+          date: "منذ 3 أيام"
+        }
+      ];
+
+      const COMMENTS_STORAGE_KEY = "brahimi_library_comments_v1";
+      let commentFilter = "all";
+
+      const commentForm = document.getElementById("commentForm");
+      const commentsListEl = document.getElementById("commentsList");
+      const commentsCountEl = document.getElementById("commentsCount");
+      const commentFilterEl = document.getElementById("commentFilter");
+      const commentFeedbackEl = document.getElementById("commentFeedback");
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function loadComments() {
+        try {
+          const raw = localStorage.getItem(COMMENTS_STORAGE_KEY);
+          if (!raw) {
+            localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(INITIAL_COMMENTS));
+            return [...INITIAL_COMMENTS];
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [...INITIAL_COMMENTS];
+        } catch (err) {
+          return [...INITIAL_COMMENTS];
+        }
+      }
+
+      function saveComments(list) {
+        try {
+          localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {}
+      }
+
+      function renderStars(rating) {
+        const n = Math.max(1, Math.min(5, Number(rating) || 5));
+        return "★".repeat(n) + "☆".repeat(5 - n);
+      }
+
+      function renderComments() {
+        const allComments = loadComments();
+        const filtered = allComments.filter((c) => {
+          if (commentFilter === "all") return true;
+          if (commentFilter === "5") return Number(c.rating) === 5;
+          if (commentFilter === "4") return Number(c.rating) >= 4;
+          return true;
+        });
+
+        commentsCountEl.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+          commentsListEl.innerHTML = `
+            <div class="rounded-2xl bg-white/10 border border-amber-200/20 p-6 text-center text-sm text-amber-100/80">
+              لا توجد تعليقات مطابقة لهذا التقييم حالياً.
+            </div>
+          `;
+          return;
+        }
+
+        commentsListEl.innerHTML = filtered.map((c) => `
+          <article class="rounded-2xl bg-white/10 border border-amber-200/20 p-4 sm:p-5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-amber-500/25 text-amber-200 font-bold flex items-center justify-center text-sm">
+                  ${escapeHTML(c.name.trim().charAt(0) || "ق")}
+                </span>
+                <div>
+                  <h4 class="font-bold text-sm sm:text-base text-amber-200">${escapeHTML(c.name)}</h4>
+                  <span class="text-[11px] text-amber-100/65">${escapeHTML(c.date || "حديثاً")}</span>
+                </div>
+              </div>
+              <span class="text-amber-300 text-sm tracking-wider" aria-label="التقييم ${c.rating} من 5">${renderStars(c.rating)}</span>
+            </div>
+            ${c.firstBook ? `<p class="text-xs text-amber-200/90 bg-black/20 inline-block px-2.5 py-1 rounded-lg">أول كتاب / اقتراح: ${escapeHTML(c.firstBook)}</p>` : ""}
+            <p class="text-sm text-cream/95 leading-relaxed">${escapeHTML(c.text)}</p>
+          </article>
+        `).join("");
+      }
+
+      commentFilterEl.addEventListener("change", (e) => {
+        commentFilter = e.target.value;
+        renderComments();
+      });
+
+      commentForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("readerName").value.trim();
+        const firstBook = document.getElementById("firstBook").value.trim();
+        const rating = Number(document.getElementById("commentRating").value) || 5;
+        const text = document.getElementById("commentText").value.trim();
+
+        if (!name || !text) return;
+
+        const current = loadComments();
+        current.unshift({
+          id: `c-${Date.now()}`,
+          name,
+          firstBook,
+          rating,
+          text,
+          date: "الآن"
+        });
+        saveComments(current);
+
+        commentForm.reset();
+        commentFeedbackEl.textContent = "شكراً لك! تم نشر تعليقك وحفظه بنجاح.";
+        commentFeedbackEl.classList.remove("hidden");
+        setTimeout(() => commentFeedbackEl.classList.add("hidden"), 4000);
+
+        renderComments();
+      });
+
+      renderComments();
+    })();
+  </script>
+
+  <!-- ==================== FIREBASE STORE, CART, INVOICE & ADMIN ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA5BndqZc6u6Ymb825dyGIpcMnf_vqfEUY",
+      authDomain: "library-brothers-brahimi23.firebaseapp.com",
+      projectId: "library-brothers-brahimi23",
+      storageBucket: "library-brothers-brahimi23.firebasestorage.app",
+      messagingSenderId: "695385618095",
+      appId: "1:695385618095:web:850e7c3c5e919cd3b2065a",
+      measurementId: "G-Y99RMCWVM8"
+    };
+    const WHATSAPP_NUMBER = "213675163161";
+    const ADMIN_EMAIL = "abdelmalekahmed523@gmail.com";
+    const ADMIN_PASS_FALLBACK = "ABDOUBR2003";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const CATEGORIES = ["روايات", "محافظ", "كتب مدرسية", "كتب خارجية", "أدوات مدرسية"];
+    const FR_CAT = { "all": "Tout", "روايات": "Romans", "محافظ": "Cartables", "كتب مدرسية": "Livres scolaires", "كتب خارجية": "Livres parascolaires", "أدوات مدرسية": "Fournitures" };
+    const I18N = {
+      ar: {
+        title: "مكتبة الإخوة براهيمي",
+        tagline: "مكتبة ووراقة عائلية • كتب، أدوات مدرسية ومستلزمات مكتبية",
+        heroBadge: "Librairie Les Frères Brahimi • منذ 2023",
+        navHistory: "تاريخنا", navStore: "المنتجات", navComments: "آراء الزبائن",
+        ctaStore: "تصفح المنتجات والطلب", ctaHistory: "نبذة عن المكتبة", ctaComments: "تعليقات الزبائن",
+        teamTitle: "فريق مكتبة ووراقة الإخوة براهيمي",
+        teamNames: "الأب كمال براهيمي • عبد المالك • فؤاد • إبراهيم • يوسف",
+        since: "منذ 2023",
+        storyBadge: "حكايتنا العائلية", storyTitle: "نبذة عن تاريخ المكتبة",
+        storyBody: "افتُتحت مكتبة ووراقة الإخوة براهيمي سنة 2023 كمشروع عائلي يجمع بين خبرة وحكمة الأب كمال براهيمي وحيوية ابنيه عبد المالك وفؤاد، وبمشاركة إبراهيم وابن العم يوسف. منذ اليوم الأول، حرصنا على حسن الاستقبال، الأمانة في الترشيح، وتوفير الكتب والمستلزمات المدرسية والمكتبية — وهو ما جعل محبتكم وثقتكم أكبر مكسب لنا.",
+        cart: "السلة", admin: "خاص",
+        badge: "اطلب الآن واستلم من المكتبة أو بالتوصيل",
+        subtitle: "مكتبة ووراقة تجمع بين الكتب الدينية، الأدب والتاريخ، المقررات المدرسية، المحافظ والأدوات المكتبية — بروح عائلية صادقة.",
+        search: "ابحث عن كتاب، كراس، قلم، حقيبة...", available: "المنتجات المتوفرة", cartTitle: "سلة التسوق", total: "المجموع:",
+        name: "الاسم الكامل", phone: "رقم الهاتف (مثال: 0555123456)", address: "العنوان", pickup: "استلام من المكتبة", delivery: "توصيل",
+        preview: "معاينة الفاتورة", confirm: "تأكيد الطلب وإصدار الفاتورة", all: "الكل", add: "أضف إلى السلة", empty: "السلة فارغة", none: "لا توجد منتجات", dz: "دج", loading: "جارٍ التحميل..."
+      },
+      fr: {
+        title: "Librairie Les Frères Brahimi",
+        tagline: "Librairie & Papeterie familiale • Livres, fournitures et bureau",
+        heroBadge: "Librairie Les Frères Brahimi • Depuis 2023",
+        navHistory: "Histoire", navStore: "Produits", navComments: "Avis",
+        ctaStore: "Voir les produits", ctaHistory: "Notre histoire", ctaComments: "Commentaires",
+        teamTitle: "Équipe Librairie & Papeterie Frères Brahimi",
+        teamNames: "Père Kamel Brahimi • Abdelmalek • Fouad • Brahim • Youcef",
+        since: "Depuis 2023",
+        storyBadge: "Notre histoire", storyTitle: "À propos de la librairie",
+        storyBody: "Fondée en 2023, la Librairie et Papeterie Les Frères Brahimi réunit l'expérience de Kamel Brahimi, ses fils Abdelmalek et Fouad, ainsi que Brahim et leur cousin Youcef au service des lecteurs et élèves.",
+        cart: "Panier", admin: "Admin",
+        badge: "Commandez maintenant : retrait en magasin ou livraison",
+        subtitle: "Livres, fournitures scolaires, cartables et articles de bureau dans un esprit familial.",
+        search: "Chercher un livre, cahier, stylo, cartable...", available: "Produits disponibles", cartTitle: "Panier", total: "Total :",
+        name: "Nom complet", phone: "Téléphone (ex : 0555123456)", address: "Adresse", pickup: "Retrait en magasin", delivery: "Livraison",
+        preview: "Aperçu de la facture", confirm: "Confirmer la commande", all: "Tout", add: "Ajouter au panier", empty: "Panier vide", none: "Aucun produit", dz: "DA", loading: "Chargement..."
+      }
+    };
+
+    let products = [], orders = [], cart = [];
+    let isAdmin = false, localAdmin = false, lang = "ar", selectedCategory = "all", productsLoaded = false;
+    let unsubOrders = null, lastOrder = null;
+
+    const $ = (id) => document.getElementById(id);
+    const t = (k) => I18N[lang][k];
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmt = (n) => `${Number(n) || 0} ${t("dz")}`;
+
+    const PLACEHOLDER_IMG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="400" height="240" fill="#efe4d2"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#3a2216" font-family="sans-serif" font-size="18">📚</text></svg>`);
+
+    function safeImageUrl(url) {
+      const s = String(url ?? "").trim();
+      return /^(https?:\/\/|\/|\.\/|\.\.\/|data:image\/)/i.test(s) ? s : "";
+    }
+
+    function fileToCompressedDataUrl(file, maxWidth = 600, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const calcTotal = (items = cart) => items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
+    const catLabel = (c) => (lang === "fr" ? FR_CAT[c] || c : c === "all" ? "الكل" : c);
+
+    function applyLang() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      $("langBtn").textContent = lang === "ar" ? "FR" : "AR";
+      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+      renderCategories(); renderStoreProducts(); renderCart();
+    }
+    window.toggleLang = () => { lang = lang === "ar" ? "fr" : "ar"; applyLang(); };
+
+    function renderCategories() {
+      $("categoriesBar").innerHTML = ["all", ...CATEGORIES].map((c) => {
+        const active = c === selectedCategory;
+        return `<button onclick="setCategory('${c}')" class="px-4 py-2 rounded-full text-sm font-bold ${active ? "bg-walnut text-amber-200" : "bg-[#efe4d2] text-wood hover:bg-amber-200/70"}">${esc(catLabel(c))}</button>`;
+      }).join("");
+    }
+    window.setCategory = (c) => { selectedCategory = c; renderCategories(); renderStoreProducts(); };
+
+    window.renderStoreProducts = () => {
+      const grid = $("productsGrid");
+      if (!productsLoaded) { grid.innerHTML = `<p class="col-span-full text-center text-wood/70 py-10">${t("loading")}</p>`; return; }
+      const q = $("searchInput").value.trim().toLowerCase();
+      const list = products.filter((p) =>
+        (selectedCategory === "all" || p.category === selectedCategory) &&
+        (!q || String(p.name).toLowerCase().includes(q)));
+      $("productsCount").textContent = list.length;
+      grid.innerHTML = list.length ? list.map((p) => {
+        const delBtn = isAdmin
+          ? `<button onclick="deleteProduct('${esc(p.id)}')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-2 rounded-lg text-sm">حذف</button>`
+          : "";
+        return `
+          <div class="bg-[#f7efe2]/70 border border-amber-900/15 rounded-2xl overflow-hidden shadow-sm flex flex-col">
+            <img src="${esc(safeImageUrl(p.image) || PLACEHOLDER_IMG)}" alt="${esc(p.name)}" loading="lazy" class="w-full h-44 object-cover bg-[#efe4d2]" onerror="this.src='${PLACEHOLDER_IMG}'" />
+            <div class="p-4 flex flex-col gap-2 flex-1">
+              <span class="text-xs text-blue-800 font-bold">${esc(catLabel(p.category))}</span>
+              <h4 class="font-bold text-walnut">${esc(p.name)}</h4>
+              <div class="mt-auto flex items-center justify-between gap-2">
+                <b class="text-lg text-walnut">${esc(fmt(p.price))}</b>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="addToCart('${esc(p.id)}')" class="bg-amber-500 hover:bg-amber-400 text-walnut font-extrabold px-3 py-2 rounded-lg text-sm">${t("add")}</button>
+                  ${delBtn}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join("") : `<p class="col-span-full text-center text-wood/70 py-10">${t("none")}</p>`;
+    };
+
+    function renderAdminProducts() {
+      $("adminProductsList").innerHTML = products.length ? products.map((p) => `
+        <div class="flex items-center justify-between gap-2 p-2 bg-slate-50 border rounded-lg">
+          <div class="flex items-center gap-2">
+            <img src="${esc(safeImageUrl(p.image) || PLACEHOLDER_IMG)}" class="w-10 h-10 object-cover rounded" alt="" />
+            <span>${esc(p.name)} — ${esc(p.category)} — <b>${esc(p.price)} دج</b></span>
+          </div>
+          <button onclick="deleteProduct('${esc(p.id)}')" class="bg-red-100 text-red-700 px-2 py-1 rounded">حذف</button>
+        </div>`).join("") : "<p class='text-slate-500'>لا توجد منتجات</p>";
+    }
+
+    function renderOrders() {
+      $("ordersList").innerHTML = orders.length ? orders.map((o) => `
+        <div class="p-3 bg-slate-50 border rounded-lg space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <b>${esc(o.customerName)} — ${esc(o.customerPhone)}</b>
+            <span class="text-xs text-slate-500">${esc(new Date(o.createdAt).toLocaleString("ar-DZ"))}</span>
+          </div>
+          <div>${o.deliveryType === "delivery" ? "توصيل: " + esc(o.address) : "استلام من المكتبة"}</div>
+          <div class="text-slate-600">${(o.items || []).map((i) => `${esc(i.name)} ×${esc(i.qty)}`).join("، ")}</div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <b>${esc(o.total)} دج</b>
+            <div class="flex gap-1">
+              <select onchange="setOrderStatus('${esc(o.id)}', this.value)" class="border rounded px-2 py-1">
+                ${["جديد", "قيد التحضير", "تم التسليم", "ملغى"].map((s) => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <button onclick="viewOrder('${esc(o.id)}')" class="bg-blue-100 text-blue-800 px-2 py-1 rounded">فاتورة</button>
+              <button onclick="deleteOrder('${esc(o.id)}')" class="bg-red-100 text-red-700 px-2 py-1 rounded">حذف</button>
+            </div>
+          </div>
+        </div>`).join("") : "<p class='text-slate-500'>لا توجد طلبيات</p>";
+    }
+
+    window.addProduct = async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return alert("سجّل الدخول أولاً");
+      const name = $("prodName").value.trim();
+      const price = Number($("prodPrice").value);
+      const category = $("prodCategory").value;
+      const file = $("prodImageFile").files?.[0];
+      if (!name || !(price >= 0)) return;
+      const btn = $("addProdBtn"); btn.disabled = true; btn.textContent = "جارٍ الإضافة...";
+      try {
+        const image = file ? await fileToCompressedDataUrl(file) : "";
+        await addDoc(collection(db, "products"), { name, price, category, image, createdAt: Date.now() });
+        e.target.reset();
+      } catch (err) {
+        console.error(err);
+        alert("تعذرت الإضافة. تحقق من تسجيل الدخول وقواعد Firestore.");
+      } finally { btn.disabled = false; btn.textContent = "إضافة منتج"; }
+    };
+
+    window.deleteProduct = async (id) => {
+      if (!isAdmin || !confirm("هل أنت متأكد من حذف هذا المنتج؟")) return;
+      try {
+        await deleteDoc(doc(db, "products", id));
+        cart = cart.filter((c) => c.id !== id);
+        renderCart();
+      } catch (err) { console.error(err); alert("تعذر حذف المنتج. تحقق من صلاحيات Firestore."); }
+    };
+
+    function updateCartCount() { $("cartCount").textContent = cart.reduce((s, c) => s + (c.qty || 1), 0); }
+
+    window.addToCart = (id) => {
+      const p = products.find((x) => x.id === id);
+      if (!p) return;
+      const ex = cart.find((c) => c.id === id);
+      if (ex) ex.qty += 1;
+      else cart.push({ id: p.id, name: p.name, price: Number(p.price) || 0, qty: 1, image: safeImageUrl(p.image) });
+      renderCart();
+    };
+    window.changeQty = (id, d) => {
+      const it = cart.find((c) => c.id === id);
+      if (!it) return;
+      it.qty += d;
+      if (it.qty <= 0) cart = cart.filter((c) => c.id !== id);
+      renderCart();
+    };
+
+    function renderCart() {
+      $("cartItems").innerHTML = cart.length ? cart.map((c) => `
+        <div class="p-2 bg-slate-100 rounded flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <img src="${esc(c.image || PLACEHOLDER_IMG)}" alt="" class="w-10 h-10 object-cover rounded" onerror="this.src='${PLACEHOLDER_IMG}'" />
+            <div>
+              <div class="text-sm font-semibold">${esc(c.name)}</div>
+              <div class="text-xs text-slate-500">${esc(fmt(c.price))}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="changeQty('${esc(c.id)}',-1)" class="w-7 h-7 rounded bg-white border font-bold">−</button>
+            <span class="w-6 text-center font-bold">${c.qty}</span>
+            <button onclick="changeQty('${esc(c.id)}',1)" class="w-7 h-7 rounded bg-white border font-bold">+</button>
+          </div>
+        </div>`).join("") : `<p class='text-slate-500 text-sm'>${t("empty")}</p>`;
+      $("cartTotal").textContent = fmt(calcTotal());
+      updateCartCount();
+    }
+
+    window.openCartDrawer = () => { const d = $("cartDrawer"); d.classList.remove("hidden"); d.classList.add("flex"); };
+    window.closeCartDrawer = () => { const d = $("cartDrawer"); d.classList.add("hidden"); d.classList.remove("flex"); };
+    window.toggleAddress = () => { $("customerAddress").classList.toggle("hidden", $("deliveryType").value !== "delivery"); };
+
+    function readCustomer() {
+      const name = $("customerName").value.trim();
+      const phone = $("customerPhone").value.replace(/[\s.-]/g, "");
+      const deliveryType = $("deliveryType").value;
+      const address = $("customerAddress").value.trim();
+      return { name, phone, deliveryType, address };
+    }
+
+    window.openInvoiceModal = (order) => {
+      let data;
+      if (order) data = order;
+      else {
+        if (!cart.length) return alert(t("empty"));
+        const c = readCustomer();
+        data = { customerName: c.name, customerPhone: c.phone, deliveryType: c.deliveryType, address: c.address,
+          items: cart.map(({ name, price, qty }) => ({ name, price, qty })), total: calcTotal(), createdAt: Date.now() };
+      }
+      $("invMeta").textContent = new Date(data.createdAt).toLocaleString("ar-DZ") + (data.id ? ` — رقم: ${data.id.slice(0, 6)}` : "");
+      $("invCustomer").innerHTML = `الزبون: <b>${esc(data.customerName || "-")}</b> — الهاتف: <b>${esc(data.customerPhone || "-")}</b><br>` +
+        (data.deliveryType === "delivery" ? `التوصيل إلى: ${esc(data.address)}` : "استلام من المكتبة");
+      $("invItems").innerHTML = data.items.map((i) => `
+        <div class="flex items-center justify-between border-b pb-1">
+          <span>${esc(i.name)} <span class="text-slate-500">(${esc(i.price)} دج × ${esc(i.qty)})</span></span>
+          <b>${(Number(i.price) || 0) * (Number(i.qty) || 1)} دج</b>
+        </div>`).join("");
+      $("invTotal").textContent = `${data.total} دج`;
+
+      const wa = $("waBtn");
+      if (/^\d{10,15}$/.test(WHATSAPP_NUMBER) && !order) {
+        const lines = data.items.map((i) => `• ${i.name} ×${i.qty}`).join("\n");
+        const msg = `طلب جديد من ${data.customerName} (${data.customerPhone})\n${data.deliveryType === "delivery" ? "توصيل: " + data.address : "استلام من المكتبة"}\n${lines}\nالمجموع: ${data.total} دج`;
+        wa.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+        wa.classList.toggle("hidden", !lastOrder);
+      } else wa.classList.add("hidden");
+
+      const m = $("invoiceModal"); m.classList.remove("hidden"); m.classList.add("flex");
+    };
+    window.closeInvoiceModal = () => { const m = $("invoiceModal"); m.classList.add("hidden"); m.classList.remove("flex"); };
+
+    window.submitOrder = async () => {
+      if (!cart.length) return alert(t("empty"));
+      const c = readCustomer();
+      if (c.name.length < 3) return alert("يرجى إدخال الاسم الكامل");
+      if (!/^(0|\+213)[567]\d{8}$/.test(c.phone) && !/^0[2-4]\d{7,8}$/.test(c.phone)) return alert("رقم الهاتف غير صالح (مثال: 0555123456)");
+      if (c.deliveryType === "delivery" && c.address.length < 5) return alert("يرجى إدخال عنوان التوصيل");
+
+      const order = {
+        customerName: c.name, customerPhone: c.phone, deliveryType: c.deliveryType, address: c.address,
+        items: cart.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
+        total: calcTotal(), status: "جديد", createdAt: Date.now()
+      };
+      const btn = $("submitBtn"); btn.disabled = true;
+      try {
+        const ref = await addDoc(collection(db, "orders"), order);
+        lastOrder = { ...order, id: ref.id };
+        closeCartDrawer();
+        window.openInvoiceModal({ ...lastOrder });
+        if (/^\d{10,15}$/.test(WHATSAPP_NUMBER)) {
+          const lines = order.items.map((i) => `• ${i.name} ×${i.qty}`).join("\n");
+          const msg = `طلب جديد #${ref.id.slice(0, 6)} من ${order.customerName} (${order.customerPhone})\n${order.deliveryType === "delivery" ? "توصيل: " + order.address : "استلام من المكتبة"}\n${lines}\nالمجموع: ${order.total} دج`;
+          $("waBtn").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+          $("waBtn").classList.remove("hidden");
+        }
+        cart = []; renderCart();
+        $("customerName").value = ""; $("customerPhone").value = ""; $("customerAddress").value = "";
+      } catch (err) {
+        console.error(err);
+        alert("تعذر إرسال الطلب. حاول مرة أخرى أو اتصل بالمكتبة.");
+      } finally { btn.disabled = false; }
+    };
+
+    function startOrdersListener() {
+      if (unsubOrders) return;
+      unsubOrders = onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")),
+        (snap) => { orders = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderOrders(); },
+        (err) => { console.error(err); $("ordersList").innerHTML = "<p class='text-red-600'>لا تملك صلاحية قراءة الطلبيات (تحقق من قواعد Firestore).</p>"; });
+    }
+
+    function applyAdminState(active) {
+      isAdmin = active;
+      if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+      if (isAdmin) {
+        startOrdersListener();
+        window.switchMode("admin");
+        renderAdminProducts();
+      } else {
+        orders = [];
+        window.switchMode("store");
+      }
+    }
+
+    window.viewOrder = (id) => { const o = orders.find((x) => x.id === id); if (o) window.openInvoiceModal(o); };
+    window.setOrderStatus = async (id, status) => {
+      try { await updateDoc(doc(db, "orders", id), { status }); } catch (e) { console.error(e); alert("تعذر تحديث الحالة"); }
+    };
+    window.deleteOrder = async (id) => {
+      if (!confirm("حذف هذه الطلبية؟")) return;
+      try { await deleteDoc(doc(db, "orders", id)); } catch (e) { console.error(e); alert("تعذر الحذف"); }
+    };
+
+    window.handleModeButtonClick = () => {
+      if (isAdmin) return window.switchMode("admin");
+      const m = $("pinModal"); m.classList.remove("hidden"); m.classList.add("flex");
+      $("adminPass").focus();
+    };
+    window.closePinModal = () => {
+      const m = $("pinModal"); m.classList.add("hidden"); m.classList.remove("flex");
+      $("adminPass").value = "";
+    };
+    window.verifyPin = async () => {
+      const pass = $("adminPass").value;
+      try {
+        await signInWithEmailAndPassword(auth, ADMIN_EMAIL, pass);
+        localAdmin = false;
+        closePinModal();
+      } catch (e) {
+        if (pass === ADMIN_PASS_FALLBACK) {
+          localAdmin = true;
+          closePinModal();
+          applyAdminState(true);
+        } else {
+          alert("كلمة المرور غير صحيحة");
+        }
+      }
+    };
+    window.adminLogout = () => {
+      localAdmin = false;
+      signOut(auth).catch(() => {});
+      applyAdminState(false);
+    };
+    window.switchMode = (mode) => {
+      const panel = $("adminPanel");
+      if (mode === "admin" && isAdmin) { panel.classList.remove("hidden"); panel.scrollIntoView({ behavior: "smooth" }); }
+      else panel.classList.add("hidden");
+      renderStoreProducts();
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        localAdmin = false;
+        applyAdminState(true);
+      } else if (!localAdmin) {
+        applyAdminState(false);
+      }
+    });
+
+    onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")),
+      (snap) => {
+        products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        productsLoaded = true;
+        renderStoreProducts();
+        if (isAdmin) renderAdminProducts();
+      },
+      (err) => {
+        console.error(err);
+        productsLoaded = true;
+        $("productsGrid").innerHTML = "<p class='col-span-full text-center text-red-600 py-10'>تعذر تحميل المنتجات. تحقق من إعدادات Firebase وقواعد Firestore.</p>";
+      });
+
+    $("prodCategory").innerHTML = CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join("");
+    applyLang();
+  </script>
+</body>
+</html>
