@@ -113,6 +113,8 @@
         </button>
       </form>
       <div>
+        <h5 class="font-bold mb-2">إدارة المنتجات الحالية</h5>
+        <div id="adminProductsList" class="space-y-2 text-sm text-slate-700 mb-6"></div>
         <h5 class="font-bold mb-2">الطلبيات الواردة</h5>
         <div id="ordersList" class="space-y-2 text-sm text-slate-700"></div>
       </div>
@@ -303,6 +305,7 @@
         adminPanel.classList.add("hidden");
       }
       window.renderStoreProducts();
+      renderAdminProducts();
     };
 
     window.addProduct = async (e) => {
@@ -336,7 +339,15 @@
         return;
       }
       if (!confirm("هل أنت متأكد من حذف هذا المنتج؟")) return;
-      await deleteDoc(doc(db, "products", id));
+      try {
+        await deleteDoc(doc(db, "products", id));
+        cart = cart.filter((c) => c.id !== id);
+        document.getElementById("cartCount").textContent = cart.reduce((s, c) => s + (c.qty || 1), 0);
+        renderCart();
+      } catch (err) {
+        console.error(err);
+        alert("تعذر حذف المنتج. تحقق من صلاحيات Firestore.");
+      }
     };
 
     window.addToCart = (id) => {
@@ -389,89 +400,4 @@
 
     window.openCartDrawer = () => {
       const d = document.getElementById("cartDrawer");
-      d.classList.remove("hidden");
-      d.classList.add("flex");
-      renderCart();
-    };
-
-    window.closeCartDrawer = () => {
-      const d = document.getElementById("cartDrawer");
-      d.classList.add("hidden");
-      d.classList.remove("flex");
-    };
-
-    window.openInvoiceModal = (orderData) => {
-      const isSavedOrder = Boolean(orderData);
-      const items = isSavedOrder ? (orderData.items || []) : cart;
-      if (!items.length) {
-        alert("أضف منتجاً واحداً على الأقل لعرض الفاتورة");
-        return;
-      }
-      const name = isSavedOrder ? orderData.customerName : (document.getElementById("customerName").value.trim() || "زبون");
-      const phone = isSavedOrder ? orderData.customerPhone : (document.getElementById("customerPhone").value.trim() || "-");
-      const invNo = orderData?.invoiceNo || `INV-${Date.now().toString().slice(-6)}`;
-      const dateStr = new Date(orderData?.createdAt || Date.now()).toLocaleString("ar-DZ");
-      const total = isSavedOrder ? (orderData.total ?? calcCartTotal(items)) : calcCartTotal(items);
-
-      document.getElementById("invMeta").textContent = `رقم: ${invNo} • ${dateStr}`;
-      document.getElementById("invCustomer").innerHTML = `<b>الزبون:</b> ${escapeAttr(name)} — <b>الهاتف:</b> ${escapeAttr(phone)}`;
-      document.getElementById("invItems").innerHTML = items.map((c) => {
-        const qty = Number(c.qty) || 1;
-        const price = Number(c.price) || 0;
-        const imgSrc = safeImageUrl(c.image) || PLACEHOLDER_IMG;
-        return `
-          <div class="flex items-center justify-between gap-2 border-b pb-2">
-            <div class="flex items-center gap-2">
-              <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(c.name)}" class="w-9 h-9 object-cover rounded" onerror="this.src='${PLACEHOLDER_IMG}'" />
-              <span>${escapeAttr(c.name)} <small class="text-slate-500">(×${qty})</small></span>
-            </div>
-            <b>${qty * price} دج</b>
-          </div>
-        `;
-      }).join("");
-      document.getElementById("invTotal").textContent = `${total} دج`;
-
-      const modal = document.getElementById("invoiceModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    };
-
-    window.closeInvoiceModal = () => {
-      const modal = document.getElementById("invoiceModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    };
-
-    window.submitOrder = async () => {
-      const name = document.getElementById("customerName").value.trim();
-      const phone = document.getElementById("customerPhone").value.trim();
-      if (!name || !phone || !cart.length) {
-        alert("أدخل الاسم والهاتف وأضف منتجاً واحداً على الأقل");
-        return;
-      }
-      const total = calcCartTotal(cart);
-      const invoiceNo = `INV-${Date.now().toString().slice(-6)}`;
-      const orderPayload = {
-        invoiceNo,
-        customerName: name,
-        customerPhone: phone,
-        items: cart,
-        total,
-        createdAt: Date.now()
-      };
-      await addDoc(collection(db, "orders"), orderPayload);
-      cart = [];
-      document.getElementById("cartCount").textContent = "0";
-      document.getElementById("customerName").value = "";
-      document.getElementById("customerPhone").value = "";
-      window.closeCartDrawer();
-      renderCart();
-      window.openInvoiceModal(orderPayload);
-    };
-
-    window.renderStoreProducts = () => {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const filtered = products.filter((p) => {
-        const matchesSearch = (p.name || "").toLowerCase().includes(q);
-        const matchesCat = selectedCategory === "all" || (p.category || "أدوات مدرسية") === selectedCategory;
-        return matches
+      d.classList.remove("
