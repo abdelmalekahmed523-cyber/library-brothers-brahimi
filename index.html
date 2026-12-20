@@ -50,6 +50,28 @@
     </div>
   </section>
 
+  <!-- صورة الفريق الجماعية -->
+  <section class="max-w-6xl mx-auto px-4 pt-8">
+    <div class="bg-white border rounded-2xl overflow-hidden shadow-sm">
+      <div class="relative">
+        <img id="teamPhoto" src="./image_74b8a2.webp"
+          alt="فريق مكتبة ووراقة الإخوة براهيمي: الأب كمال براهيمي، عبد المالك، فؤاد، إبراهيم، ويوسف"
+          class="w-full max-h-[460px] object-cover object-top bg-slate-100"
+          onerror="this.style.display='none';document.getElementById('teamPhotoFallback').classList.remove('hidden');" />
+        <div id="teamPhotoFallback" class="hidden py-12 px-4 text-center text-slate-500 bg-slate-100">
+          ضع الصورة الجماعية باسم <code class="font-mono">image_74b8a2.webp</code> بجانب ملف HTML.
+        </div>
+      </div>
+      <div class="p-4 flex flex-wrap items-center justify-between gap-2 border-t bg-slate-50">
+        <div>
+          <h3 class="font-bold text-blue-900" data-i18n="teamTitle">فريق مكتبة ووراقة الإخوة براهيمي</h3>
+          <p class="text-sm text-slate-600" data-i18n="teamNames">الأب كمال براهيمي • عبد المالك • فؤاد • إبراهيم • يوسف</p>
+        </div>
+        <span class="text-xs font-bold bg-amber-100 text-amber-900 px-3 py-1 rounded-full" data-i18n="since">منذ 2023</span>
+      </div>
+    </div>
+  </section>
+
   <main class="max-w-6xl mx-auto px-4 py-8">
     <div id="categoriesBar" class="flex flex-wrap gap-2 mb-6"></div>
     <div class="flex items-center justify-between mb-6">
@@ -59,7 +81,7 @@
     <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
   </main>
 
-  <footer class="text-center text-xs text-slate-500 py-6">© مكتبة الإخوة براهيمي</footer>
+  <footer class="text-center text-xs text-slate-500 py-6">© مكتبة ووراقة الإخوة براهيمي</footer>
 
   <!-- تسجيل دخول المدير -->
   <div id="pinModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
@@ -192,12 +214,14 @@
         badge: "اطلب الآن واستلم من المكتبة أو بالتوصيل", subtitle: "كل ما تحتاجه من كتب، أدوات مدرسية، حقائب ومستلزمات مكتبية",
         search: "ابحث عن كتاب، كراس، قلم، حقيبة...", available: "المنتجات المتوفرة", cartTitle: "سلة التسوق", total: "المجموع:",
         name: "الاسم الكامل", phone: "رقم الهاتف (مثال: 0555123456)", address: "العنوان", pickup: "استلام من المكتبة", delivery: "توصيل",
-        preview: "معاينة الفاتورة", confirm: "تأكيد الطلب وإصدار الفاتورة", all: "الكل", add: "أضف إلى السلة", empty: "السلة فارغة", none: "لا توجد منتجات", dz: "دج", loading: "جارٍ التحميل..." },
+        preview: "معاينة الفاتورة", confirm: "تأكيد الطلب وإصدار الفاتورة", all: "الكل", add: "أضف إلى السلة", empty: "السلة فارغة", none: "لا توجد منتجات", dz: "دج", loading: "جارٍ التحميل...",
+        teamTitle: "فريق مكتبة ووراقة الإخوة براهيمي", teamNames: "الأب كمال براهيمي • عبد المالك • فؤاد • إبراهيم • يوسف", since: "منذ 2023" },
       fr: { title: "Librairie Les Frères Brahimi", tagline: "Livres • Fournitures scolaires • Articles de bureau", cart: "Panier", admin: "Admin",
         badge: "Commandez maintenant : retrait en magasin ou livraison", subtitle: "Livres, fournitures scolaires, cartables et articles de bureau",
         search: "Chercher un livre, cahier, stylo, cartable...", available: "Produits disponibles", cartTitle: "Panier", total: "Total :",
         name: "Nom complet", phone: "Téléphone (ex : 0555123456)", address: "Adresse", pickup: "Retrait en magasin", delivery: "Livraison",
-        preview: "Aperçu de la facture", confirm: "Confirmer la commande", all: "Tout", add: "Ajouter au panier", empty: "Panier vide", none: "Aucun produit", dz: "DA", loading: "Chargement..." }
+        preview: "Aperçu de la facture", confirm: "Confirmer la commande", all: "Tout", add: "Ajouter au panier", empty: "Panier vide", none: "Aucun produit", dz: "DA", loading: "Chargement...",
+        teamTitle: "Équipe Librairie & Papeterie Frères Brahimi", teamNames: "Père Kamel Brahimi • Abdelmalek • Fouad • Brahim • Youcef", since: "Depuis 2023" }
     };
 
     let products = [], orders = [], cart = [];
