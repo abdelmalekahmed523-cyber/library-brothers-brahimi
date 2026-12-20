@@ -178,7 +178,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, onSnapshot, query, orderBy
+      getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -278,6 +278,7 @@
       } else {
         adminPanel.classList.add("hidden");
       }
+      window.renderStoreProducts();
     };
 
     window.addProduct = async (e) => {
@@ -301,6 +302,15 @@
       });
       e.target.reset();
       alert("تمت إضافة المنتج إلى Firestore");
+    };
+
+    window.deleteProduct = async (id) => {
+      if (!isAdminUnlocked) {
+        alert("ادخل إلى لوحة التحكم أولاً");
+        return;
+      }
+      if (!confirm("هل أنت متأكد من حذف هذا المنتج؟")) return;
+      await deleteDoc(doc(db, "products", id));
     };
 
     window.addToCart = (id) => {
@@ -331,158 +341,4 @@
 
       box.innerHTML = cart.length
         ? cart.map((c) => {
-            const imgSrc = safeImageUrl(c.image) || PLACEHOLDER_IMG;
-            const lineTotal = (Number(c.price) || 0) * (Number(c.qty) || 1);
-            return `
-              <div class="p-2 bg-slate-100 rounded flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(c.name)}" class="w-10 h-10 object-cover rounded" onerror="this.src='${PLACEHOLDER_IMG}'" />
-                  <div>
-                    <div class="text-sm font-semibold">${escapeAttr(c.name)}</div>
-                    <div class="text-xs text-slate-500">${escapeAttr(c.price)} دج × ${c.qty || 1}</div>
-                  </div>
-                </div>
-                <b>${lineTotal} دج</b>
-              </div>
-            `;
-          }).join("")
-        : "<p class='text-slate-500 text-sm'>السلة فارغة</p>";
-
-      if (totalEl) totalEl.textContent = `${total} دج`;
-    }
-
-    window.openCartDrawer = () => {
-      const d = document.getElementById("cartDrawer");
-      d.classList.remove("hidden");
-      d.classList.add("flex");
-      renderCart();
-    };
-
-    window.closeCartDrawer = () => {
-      const d = document.getElementById("cartDrawer");
-      d.classList.add("hidden");
-      d.classList.remove("flex");
-    };
-
-    window.openInvoiceModal = (orderData) => {
-      const isSavedOrder = Boolean(orderData);
-      const items = isSavedOrder ? (orderData.items || []) : cart;
-      if (!items.length) {
-        alert("أضف منتجاً واحداً على الأقل لعرض الفاتورة");
-        return;
-      }
-      const name = isSavedOrder ? orderData.customerName : (document.getElementById("customerName").value.trim() || "زبون");
-      const phone = isSavedOrder ? orderData.customerPhone : (document.getElementById("customerPhone").value.trim() || "-");
-      const invNo = orderData?.invoiceNo || `INV-${Date.now().toString().slice(-6)}`;
-      const dateStr = new Date(orderData?.createdAt || Date.now()).toLocaleString("ar-DZ");
-      const total = isSavedOrder ? (orderData.total ?? calcCartTotal(items)) : calcCartTotal(items);
-
-      document.getElementById("invMeta").textContent = `رقم: ${invNo} • ${dateStr}`;
-      document.getElementById("invCustomer").innerHTML = `<b>الزبون:</b> ${escapeAttr(name)} — <b>الهاتف:</b> ${escapeAttr(phone)}`;
-      document.getElementById("invItems").innerHTML = items.map((c) => {
-        const qty = Number(c.qty) || 1;
-        const price = Number(c.price) || 0;
-        const imgSrc = safeImageUrl(c.image) || PLACEHOLDER_IMG;
-        return `
-          <div class="flex items-center justify-between gap-2 border-b pb-2">
-            <div class="flex items-center gap-2">
-              <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(c.name)}" class="w-9 h-9 object-cover rounded" onerror="this.src='${PLACEHOLDER_IMG}'" />
-              <span>${escapeAttr(c.name)} <small class="text-slate-500">(×${qty})</small></span>
-            </div>
-            <b>${qty * price} دج</b>
-          </div>
-        `;
-      }).join("");
-      document.getElementById("invTotal").textContent = `${total} دج`;
-
-      const modal = document.getElementById("invoiceModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    };
-
-    window.closeInvoiceModal = () => {
-      const modal = document.getElementById("invoiceModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    };
-
-    window.submitOrder = async () => {
-      const name = document.getElementById("customerName").value.trim();
-      const phone = document.getElementById("customerPhone").value.trim();
-      if (!name || !phone || !cart.length) {
-        alert("أدخل الاسم والهاتف وأضف منتجاً واحداً على الأقل");
-        return;
-      }
-      const total = calcCartTotal(cart);
-      const invoiceNo = `INV-${Date.now().toString().slice(-6)}`;
-      const orderPayload = {
-        invoiceNo,
-        customerName: name,
-        customerPhone: phone,
-        items: cart,
-        total,
-        createdAt: Date.now()
-      };
-      await addDoc(collection(db, "orders"), orderPayload);
-      cart = [];
-      document.getElementById("cartCount").textContent = "0";
-      document.getElementById("customerName").value = "";
-      document.getElementById("customerPhone").value = "";
-      window.closeCartDrawer();
-      renderCart();
-      window.openInvoiceModal(orderPayload);
-    };
-
-    window.renderStoreProducts = () => {
-      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const filtered = products.filter((p) => {
-        const matchesSearch = (p.name || "").toLowerCase().includes(q);
-        const matchesCat = selectedCategory === "all" || (p.category || "أدوات مدرسية") === selectedCategory;
-        return matchesSearch && matchesCat;
-      });
-      document.getElementById("productsCount").textContent = filtered.length;
-      document.getElementById("productsGrid").innerHTML = filtered.length
-        ? filtered.map((p) => {
-            const imgSrc = safeImageUrl(p.image) || PLACEHOLDER_IMG;
-            return `
-              <div class="bg-white border rounded-xl p-4 flex flex-col justify-between gap-4 shadow-sm">
-                <div>
-                  <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.name)}" class="w-full h-44 object-cover rounded-lg mb-3" onerror="this.src='${PLACEHOLDER_IMG}'" />
-                  <span class="inline-block text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded mb-1">${escapeAttr(p.category || "أدوات مدرسية")}</span>
-                  <h4 class="font-bold text-lg">${escapeAttr(p.name)}</h4>
-                  <p class="text-blue-700 font-extrabold mt-1">${escapeAttr(p.price)} دج</p>
-                </div>
-                <button onclick="addToCart('${escapeAttr(p.id)}')" class="bg-blue-700 hover:bg-blue-800 text-white py-2 rounded-lg font-bold">
-                  أضف إلى السلة
-                </button>
-              </div>
-            `;
-          }).join("")
-        : "<p class='text-slate-500 col-span-full'>لا توجد منتجات مطابقة حالياً.</p>";
-    };
-
-    onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
-      products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      window.renderStoreProducts();
-    });
-
-    onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => {
-      const orders = snap.docs.map((d) => d.data());
-      window._ordersCache = orders;
-      document.getElementById("ordersList").innerHTML = orders.length
-        ? orders.map((o, i) => `
-            <div class="p-3 bg-slate-50 border rounded-lg flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <b>${escapeAttr(o.customerName)}</b> — ${escapeAttr(o.customerPhone)}
-                (${(o.items || []).length} منتجات — <b>${escapeAttr(o.total || 0)} دج</b>)
-              </div>
-              <button onclick="openInvoiceModal(window._ordersCache[${i}])" class="text-xs bg-blue-700 text-white px-3 py-1 rounded-lg font-bold">
-                فاتورة
-              </button>
-            </div>
-          `).join("")
-        : "<p class='text-slate-500'>لا توجد طلبيات بعد.</p>";
-    });
-  </script>
-</body>
-</html>
+            const img
