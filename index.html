@@ -169,18 +169,19 @@
       getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    /* ===== إعدادات يجب تعديلها ===== */
+    /* ===== إعدادات المشروع ===== */
     const firebaseConfig = {
-      apiKey: "PUT_YOUR_API_KEY",
+      apiKey: "AIzaSyA5BndqZc6u6Ymb825dyGIpcMnf_vqfEUY",
       authDomain: "library-brothers-brahimi23.firebaseapp.com",
       projectId: "library-brothers-brahimi23",
-      storageBucket: "library-brothers-brahimi23.appspot.com",
-      messagingSenderId: "PUT_YOUR_SENDER_ID",
-      appId: "PUT_YOUR_APP_ID"
+      storageBucket: "library-brothers-brahimi23.firebasestorage.app",
+      messagingSenderId: "695385618095",
+      appId: "1:695385618095:web:850e7c3c5e919cd3b2065a",
+      measurementId: "G-Y99RMCWVM8"
     };
     const WHATSAPP_NUMBER = "213675163161";
     const ADMIN_EMAIL = "abdelmalekahmed523@gmail.com";
-    /* ================================= */
+    /* =========================== */
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -500,7 +501,7 @@
         alert("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني: " + ADMIN_EMAIL);
       } catch (e) {
         console.error(e);
-        alert("تعذر إرسال الرابط. تأكد من أن البريد مضاف في Firebase Authentication.");
+        alert("تعذر إرسال الرابط (" + (e.code || "error") + "). تأكد من أن البريد مضاف في Firebase Authentication.");
       }
     };
     window.adminLogout = () => signOut(auth);
