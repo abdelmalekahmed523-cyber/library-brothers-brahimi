@@ -18,9 +18,11 @@
   <header class="bg-blue-700 text-white shadow">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img id="brandLogo" src="https://scontent.fqfd1-2.fna.fbcdn.net/v/t39.30808-6/815209448_1120896860893085_4335882176324401110_n.jpg?stp=dst-jpg_tt6&amp;cstp=mx1600x1600&amp;ctp=s1600x1600&amp;_nc_cat=110&amp;_nc_map=urlgen_bucketless&amp;ccb=1-7&amp;_nc_sid=6ee11a&amp;_nc_ohc=IJweDQ9LwXYQ7kNvwF7Y6yg&amp;_nc_oc=AdpKNDSKiYfO7tZcL4-J91DASGIryn85A3hiM_UZQSWoxZAL7pChApc-ot81xz_2LpQ&amp;_nc_zt=23&amp;_nc_ht=scontent.fqfd1-2.fna&amp;_nc_gid=-UMcd8EtudUt8Pym2zY68A&amp;_nc_ss=7b3a8&amp;oh=00_AQWj5xftP8rvR_vNsqdbI_ipOkXh4ssCN0GV9sbE0-3Sag&amp;oe=6B2DF163" alt="مكتبة الإخوة براهيمي"
+        <img id="brandLogo" src="./logo.webp"
+          data-fb-logo="https://scontent.fqfd1-2.fna.fbcdn.net/v/t39.30808-6/815209448_1120896860893085_4335882176324401110_n.jpg?stp=dst-jpg_tt6&amp;cstp=mx1600x1600&amp;ctp=s1600x1600&amp;_nc_cat=110&amp;_nc_map=urlgen_bucketless&amp;ccb=1-7&amp;_nc_sid=6ee11a&amp;_nc_ohc=IJweDQ9LwXYQ7kNvwF7Y6yg&amp;_nc_oc=AdpKNDSKiYfO7tZcL4-J91DASGIryn85A3hiM_UZQSWoxZAL7pChApc-ot81xz_2LpQ&amp;_nc_zt=23&amp;_nc_ht=scontent.fqfd1-2.fna&amp;_nc_gid=-UMcd8EtudUt8Pym2zY68A&amp;_nc_ss=7b3a8&amp;oh=00_AQWj5xftP8rvR_vNsqdbI_ipOkXh4ssCN0GV9sbE0-3Sag&amp;oe=6B2DF163"
+          alt="مكتبة الإخوة براهيمي"
           class="w-12 h-12 rounded-full object-cover border-2 border-white bg-yellow-300"
-          onerror="if(!this.dataset.t){this.dataset.t='1';this.src='./logo.webp';}else{this.style.display='none';document.getElementById('logoFallback').classList.remove('hidden');}" />
+          onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.dataset.fbLogo;}else{this.style.display='none';document.getElementById('logoFallback').classList.remove('hidden');}" />
         <div id="logoFallback" class="hidden w-12 h-12 rounded-full bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center border-2 border-white">ب</div>
         <div>
           <h1 class="text-2xl font-bold" data-i18n="title">مكتبة الإخوة براهيمي</h1>
@@ -65,6 +67,9 @@
       <h4 class="text-lg font-bold">دخول لوحة التحكم</h4>
       <input id="adminPass" type="password" placeholder="أدخل كلمة المرور" class="w-full border rounded-lg px-3 py-2"
         onkeydown="if(event.key==='Enter')verifyPin()" />
+      <button type="button" onclick="resetAdminPassword()" class="text-sm text-blue-700 hover:underline block text-right">
+        نسيت كلمة السر؟
+      </button>
       <div class="flex justify-end gap-2">
         <button onclick="closePinModal()" class="px-4 py-2 rounded-lg bg-slate-200">إلغاء</button>
         <button onclick="verifyPin()" class="px-4 py-2 rounded-lg bg-blue-700 text-white font-bold">دخول</button>
@@ -130,7 +135,10 @@
     <div class="bg-white rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl border">
       <div class="flex items-center justify-between border-b pb-3">
         <div class="flex items-center gap-3">
-          <img src="https://scontent.fqfd1-2.fna.fbcdn.net/v/t39.30808-6/815209448_1120896860893085_4335882176324401110_n.jpg?stp=dst-jpg_tt6&amp;cstp=mx1600x1600&amp;ctp=s1600x1600&amp;_nc_cat=110&amp;_nc_map=urlgen_bucketless&amp;ccb=1-7&amp;_nc_sid=6ee11a&amp;_nc_ohc=IJweDQ9LwXYQ7kNvwF7Y6yg&amp;_nc_oc=AdpKNDSKiYfO7tZcL4-J91DASGIryn85A3hiM_UZQSWoxZAL7pChApc-ot81xz_2LpQ&amp;_nc_zt=23&amp;_nc_ht=scontent.fqfd1-2.fna&amp;_nc_gid=-UMcd8EtudUt8Pym2zY68A&amp;_nc_ss=7b3a8&amp;oh=00_AQWj5xftP8rvR_vNsqdbI_ipOkXh4ssCN0GV9sbE0-3Sag&amp;oe=6B2DF163" alt="" class="w-11 h-11 rounded-full object-cover border bg-yellow-300" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='./logo.webp';}else{this.style.display='none';}" />
+          <img src="./logo.webp"
+            data-fb-logo="https://scontent.fqfd1-2.fna.fbcdn.net/v/t39.30808-6/815209448_1120896860893085_4335882176324401110_n.jpg?stp=dst-jpg_tt6&amp;cstp=mx1600x1600&amp;ctp=s1600x1600&amp;_nc_cat=110&amp;_nc_map=urlgen_bucketless&amp;ccb=1-7&amp;_nc_sid=6ee11a&amp;_nc_ohc=IJweDQ9LwXYQ7kNvwF7Y6yg&amp;_nc_oc=AdpKNDSKiYfO7tZcL4-J91DASGIryn85A3hiM_UZQSWoxZAL7pChApc-ot81xz_2LpQ&amp;_nc_zt=23&amp;_nc_ht=scontent.fqfd1-2.fna&amp;_nc_gid=-UMcd8EtudUt8Pym2zY68A&amp;_nc_ss=7b3a8&amp;oh=00_AQWj5xftP8rvR_vNsqdbI_ipOkXh4ssCN0GV9sbE0-3Sag&amp;oe=6B2DF163"
+            alt="" class="w-11 h-11 rounded-full object-cover border bg-yellow-300"
+            onerror="if(!this.dataset.t){this.dataset.t='1';this.src=this.dataset.fbLogo;}else{this.style.display='none';}" />
           <div>
             <h4 class="text-lg font-extrabold text-blue-900">فاتورة — مكتبة الإخوة براهيمي</h4>
             <p id="invMeta" class="text-xs text-slate-500"></p>
@@ -158,7 +166,7 @@
       getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
-      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     /* ===== إعدادات يجب تعديلها ===== */
@@ -170,10 +178,8 @@
       messagingSenderId: "PUT_YOUR_SENDER_ID",
       appId: "PUT_YOUR_APP_ID"
     };
-    // رقم واتساب المكتبة بصيغة دولية بدون + (مثال: 21354367890). اتركه فارغاً لتعطيل الزر.
     const WHATSAPP_NUMBER = "213675163161";
-    // حساب المدير في Firebase (يُنشأ مرة واحدة). كلمة المرور هي التي تُكتب في نافذة الدخول فقط، ولا تُخزَّن في الكود.
-const ADMIN_EMAIL = "abdelmalekahmed523@gmail.com";
+    const ADMIN_EMAIL = "abdelmalekahmed523@gmail.com";
     /* ================================= */
 
     const app = initializeApp(firebaseConfig);
@@ -265,18 +271,26 @@ const ADMIN_EMAIL = "abdelmalekahmed523@gmail.com";
         (selectedCategory === "all" || p.category === selectedCategory) &&
         (!q || String(p.name).toLowerCase().includes(q)));
       $("productsCount").textContent = list.length;
-      grid.innerHTML = list.length ? list.map((p) => `
-        <div class="bg-white border rounded-2xl overflow-hidden shadow-sm flex flex-col">
-          <img src="${esc(safeImageUrl(p.image) || PLACEHOLDER_IMG)}" alt="${esc(p.name)}" loading="lazy" class="w-full h-44 object-cover bg-slate-100" onerror="this.src='${PLACEHOLDER_IMG}'" />
-          <div class="p-4 flex flex-col gap-2 flex-1">
-            <span class="text-xs text-blue-700 font-semibold">${esc(catLabel(p.category))}</span>
-            <h4 class="font-bold">${esc(p.name)}</h4>
-            <div class="mt-auto flex items-center justify-between">
-              <b class="text-lg text-slate-900">${esc(fmt(p.price))}</b>
-              <button onclick="addToCart('${esc(p.id)}')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-2 rounded-lg text-sm">${t("add")}</button>
+      grid.innerHTML = list.length ? list.map((p) => {
+        const delBtn = isAdmin
+          ? `<button onclick="deleteProduct('${esc(p.id)}')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-2 rounded-lg text-sm">حذف</button>`
+          : "";
+        return `
+          <div class="bg-white border rounded-2xl overflow-hidden shadow-sm flex flex-col">
+            <img src="${esc(safeImageUrl(p.image) || PLACEHOLDER_IMG)}" alt="${esc(p.name)}" loading="lazy" class="w-full h-44 object-cover bg-slate-100" onerror="this.src='${PLACEHOLDER_IMG}'" />
+            <div class="p-4 flex flex-col gap-2 flex-1">
+              <span class="text-xs text-blue-700 font-semibold">${esc(catLabel(p.category))}</span>
+              <h4 class="font-bold">${esc(p.name)}</h4>
+              <div class="mt-auto flex items-center justify-between gap-2">
+                <b class="text-lg text-slate-900">${esc(fmt(p.price))}</b>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="addToCart('${esc(p.id)}')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3 py-2 rounded-lg text-sm">${t("add")}</button>
+                  ${delBtn}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>`).join("") : `<p class="col-span-full text-center text-slate-500 py-10">${t("none")}</p>`;
+          </div>`;
+      }).join("") : `<p class="col-span-full text-center text-slate-500 py-10">${t("none")}</p>`;
     };
 
     function renderAdminProducts() {
@@ -441,7 +455,6 @@ const ADMIN_EMAIL = "abdelmalekahmed523@gmail.com";
         lastOrder = { ...order, id: ref.id };
         closeCartDrawer();
         window.openInvoiceModal({ ...lastOrder });
-        // زر واتساب بعد نجاح الطلب
         if (/^\d{10,15}$/.test(WHATSAPP_NUMBER)) {
           const lines = order.items.map((i) => `• ${i.name} ×${i.qty}`).join("\n");
           const msg = `طلب جديد #${ref.id.slice(0, 6)} من ${order.customerName} (${order.customerPhone})\n${order.deliveryType === "delivery" ? "توصيل: " + order.address : "استلام من المكتبة"}\n${lines}\nالمجموع: ${order.total} دج`;
@@ -481,11 +494,21 @@ const ADMIN_EMAIL = "abdelmalekahmed523@gmail.com";
         closePinModal();
       } catch (e) { alert("كلمة المرور غير صحيحة"); }
     };
+    window.resetAdminPassword = async () => {
+      try {
+        await sendPasswordResetEmail(auth, ADMIN_EMAIL);
+        alert("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني: " + ADMIN_EMAIL);
+      } catch (e) {
+        console.error(e);
+        alert("تعذر إرسال الرابط. تأكد من أن البريد مضاف في Firebase Authentication.");
+      }
+    };
     window.adminLogout = () => signOut(auth);
     window.switchMode = (mode) => {
       const panel = $("adminPanel");
       if (mode === "admin" && isAdmin) { panel.classList.remove("hidden"); panel.scrollIntoView({ behavior: "smooth" }); }
       else panel.classList.add("hidden");
+      renderStoreProducts();
     };
 
     onAuthStateChanged(auth, (user) => {
