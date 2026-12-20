@@ -9,9 +9,12 @@
 <body class="bg-slate-50 text-slate-900">
   <header class="bg-blue-700 text-white shadow">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-2xl font-bold">مكتبة الإخوة براهيمي</h1>
-        <p class="text-sm text-blue-100">كتب • أدوات مدرسية • مستلزمات مكتبية</p>
+      <div class="flex items-center gap-3">
+        <img src="./logo.webp" alt="مكتبة الإخوة براهيمي" class="w-12 h-12 rounded-full object-cover border-2 border-white bg-yellow-300" />
+        <div>
+          <h1 class="text-2xl font-bold">مكتبة الإخوة براهيمي</h1>
+          <p class="text-sm text-blue-100">كتب • أدوات مدرسية • مستلزمات مكتبية</p>
+        </div>
       </div>
       <div class="flex items-center gap-2">
         <button id="langBtn" onclick="toggleLang()" class="bg-blue-900 hover:bg-blue-950 px-3 py-2 rounded-lg text-sm font-semibold">FR</button>
@@ -43,6 +46,15 @@
   </section>
 
   <main class="max-w-6xl mx-auto px-4 py-8">
+    <div id="categoriesBar" class="flex flex-wrap gap-2 mb-6">
+      <button onclick="setCategory('all')" data-cat="all" class="cat-btn px-4 py-2 rounded-full text-sm font-bold bg-blue-700 text-white">الكل</button>
+      <button onclick="setCategory('روايات')" data-cat="روايات" class="cat-btn px-4 py-2 rounded-full text-sm font-bold bg-slate-200 text-slate-800">روايات</button>
+      <button onclick="setCategory('محافظ')" data-cat="محافظ" class="cat-btn px-4 py-2 rounded-full text-sm font-bold bg-slate-200 text-slate-800">محافظ</button>
+      <button onclick="setCategory('كتب مدرسية')" data-cat="كتب مدرسية" class="cat-btn px-4 py-2 rounded-full text-sm font-bold bg-slate-200 text-slate-800">كتب مدرسية</button>
+      <button onclick="setCategory('كتب خارجية')" data-cat="كتب خارجية" class="cat-btn px-4 py-2 rounded-full text-sm font-bold bg-slate-200 text-slate-800">كتب خارجية</button>
+      <button onclick="setCategory('أدوات مدرسية')" data-cat="أدوات مدرسية" class="cat-btn px-4 py-2 rounded-full text-sm font-bold bg-slate-200 text-slate-800">أدوات مدرسية</button>
+    </div>
+
     <div class="flex items-center justify-between mb-6">
       <h3 class="text-xl font-bold">المنتجات المتوفرة</h3>
       <span id="productsCount" class="bg-slate-200 text-slate-800 px-3 py-1 rounded-full text-sm font-bold">0</span>
@@ -52,7 +64,7 @@
 
   <div id="pinModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-6 w-full max-w-sm space-y-4 shadow-xl">
-      <h4 class="text-lg font-bold">خاص</h4>
+      <h4 class="text-lg font-bold">دخول لوحة التحكم</h4>
       <input id="pinInput" type="password" placeholder="أدخل الرمز" class="w-full border rounded-lg px-3 py-2" />
       <div class="flex justify-end gap-2">
         <button onclick="closePinModal()" class="px-4 py-2 rounded-lg bg-slate-200">إلغاء</button>
@@ -67,8 +79,15 @@
         <h4 class="text-xl font-bold text-blue-900">إدارة المنتجات والطلبيات</h4>
         <button onclick="switchMode('store')" class="text-sm bg-slate-200 px-3 py-1.5 rounded-lg">العودة للمتجر</button>
       </div>
-      <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <input type="text" id="prodImage" placeholder="ضع الصورة" class="border rounded-lg px-3 py-2" />
+      <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <input type="text" id="prodImage" placeholder="رابط الصورة (اختياري)" class="border rounded-lg px-3 py-2" />
+        <select id="prodCategory" class="border rounded-lg px-3 py-2">
+          <option value="أدوات مدرسية">أدوات مدرسية</option>
+          <option value="روايات">روايات</option>
+          <option value="محافظ">محافظ</option>
+          <option value="كتب مدرسية">كتب مدرسية</option>
+          <option value="كتب خارجية">كتب خارجية</option>
+        </select>
         <input id="prodName" required placeholder="اسم المنتج (مثال: كراس 96 صفحة)" class="border rounded-lg px-3 py-2" />
         <input id="prodPrice" type="number" step="0.01" min="0" required placeholder="السعر (دج)" class="border rounded-lg px-3 py-2" />
         <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg px-4 py-2">
@@ -90,10 +109,13 @@
           <button onclick="closeCartDrawer()" class="text-slate-500 font-bold">✕</button>
         </div>
         <div id="cartItems" class="space-y-2"></div>
+        <div class="flex items-center justify-between pt-3 border-t font-bold text-base">
+          <span>المجموع:</span>
+          <span id="cartTotal">0 دج</span>
+        </div>
       </div>
       <div class="space-y-2 pt-4 border-t">
         <input id="customerName" placeholder="الاسم الكامل" class="w-full border rounded-lg px-3 py-2" />
-        <input id="customerPhone" placeholder="العنوان" class="w-full border rounded-lg px-3 py-2" />
         <input id="customerPhone" placeholder="رقم الهاتف" class="w-full border rounded-lg px-3 py-2" />
         <button onclick="submitOrder()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg">
           تأكيد الطلب
@@ -124,6 +146,7 @@
     let cart = [];
     let isAdminUnlocked = false;
     let lang = "ar";
+    let selectedCategory = "all";
 
     function escapeAttr(val) {
       return String(val ?? "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -141,6 +164,17 @@
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       document.getElementById("langBtn").textContent = lang === "ar" ? "FR" : "AR";
+    };
+
+    window.setCategory = (cat) => {
+      selectedCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        const active = btn.dataset.cat === cat;
+        btn.className = `cat-btn px-4 py-2 rounded-full text-sm font-bold ${
+          active ? "bg-blue-700 text-white" : "bg-slate-200 text-slate-800"
+        }`;
+      });
+      window.renderStoreProducts();
     };
 
     window.handleModeButtonClick = () => {
@@ -186,11 +220,13 @@
       e.preventDefault();
       const name = document.getElementById("prodName").value.trim();
       const price = Number(document.getElementById("prodPrice").value);
+      const category = document.getElementById("prodCategory").value;
       const image = safeImageUrl(document.getElementById("prodImage").value);
       if (!name || !price) return;
       await addDoc(collection(db, "products"), {
         name,
         price,
+        category,
         image,
         createdAt: Date.now()
       });
@@ -205,6 +241,7 @@
         id: item.id,
         name: item.name,
         price: item.price,
+        category: item.category || "أدوات مدرسية",
         image: safeImageUrl(item.image)
       });
       document.getElementById("cartCount").textContent = cart.length;
@@ -213,6 +250,9 @@
 
     function renderCart() {
       const box = document.getElementById("cartItems");
+      const totalEl = document.getElementById("cartTotal");
+      const total = cart.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+
       box.innerHTML = cart.length
         ? cart.map((c) => {
             const imgSrc = safeImageUrl(c.image);
@@ -227,6 +267,10 @@
             `;
           }).join("")
         : "<p class='text-slate-500 text-sm'>السلة فارغة</p>";
+
+      if (totalEl) {
+        totalEl.textContent = `${total} دج`;
+      }
     }
 
     window.openCartDrawer = () => {
@@ -249,10 +293,12 @@
         alert("أدخل الاسم والهاتف وأضف منتجاً واحداً على الأقل");
         return;
       }
+      const total = cart.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
       await addDoc(collection(db, "orders"), {
         customerName: name,
         customerPhone: phone,
         items: cart,
+        total,
         createdAt: Date.now()
       });
       cart = [];
@@ -260,12 +306,17 @@
       document.getElementById("customerName").value = "";
       document.getElementById("customerPhone").value = "";
       window.closeCartDrawer();
+      renderCart();
       alert("تم إرسال طلبك بنجاح");
     };
 
     window.renderStoreProducts = () => {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const filtered = products.filter((p) => (p.name || "").toLowerCase().includes(q));
+      const filtered = products.filter((p) => {
+        const matchesSearch = (p.name || "").toLowerCase().includes(q);
+        const matchesCat = selectedCategory === "all" || (p.category || "أدوات مدرسية") === selectedCategory;
+        return matchesSearch && matchesCat;
+      });
       document.getElementById("productsCount").textContent = filtered.length;
       document.getElementById("productsGrid").innerHTML = filtered.length
         ? filtered.map((p) => {
@@ -274,6 +325,7 @@
               <div class="bg-white border rounded-xl p-4 flex flex-col justify-between gap-4 shadow-sm">
                 <div>
                   ${imgSrc ? `<img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.name)}" class="w-full h-44 object-cover rounded-lg mb-3" />` : ""}
+                  <span class="inline-block text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded mb-1">${escapeAttr(p.category || "أدوات مدرسية")}</span>
                   <h4 class="font-bold text-lg">${escapeAttr(p.name)}</h4>
                   <p class="text-blue-700 font-extrabold mt-1">${escapeAttr(p.price)} دج</p>
                 </div>
@@ -294,7 +346,7 @@
     onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => {
       const orders = snap.docs.map((d) => d.data());
       document.getElementById("ordersList").innerHTML = orders.length
-        ? orders.map((o) => `<div class="p-3 bg-slate-50 border rounded-lg"><b>${escapeAttr(o.customerName)}</b> — ${escapeAttr(o.customerPhone)} (${(o.items || []).length} منتجات)</div>`).join("")
+        ? orders.map((o) => `<div class="p-3 bg-slate-50 border rounded-lg"><b>${escapeAttr(o.customerName)}</b> — ${escapeAttr(o.customerPhone)} (${(o.items || []).length} منتجات — ${escapeAttr(o.total || 0)} دج)</div>`).join("")
         : "<p class='text-slate-500'>لا توجد طلبيات بعد.</p>";
     });
   </script>
