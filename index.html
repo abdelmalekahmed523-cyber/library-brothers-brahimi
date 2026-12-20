@@ -21,7 +21,7 @@
         <img
           id="brandLogo"
           src="./logo.webp"
-          data-fb-logo="https://scontent.fqfd1-1.fna.fbcdn.net/v/t39.30808-6/369173146_264374339878679_9063125332066016696_n.jpg?stp=dst-jpg_tt6&cstp=mx947x960&ctp=s947x960&_nc_cat=108&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=a5f93a&_nc_ohc=QIPQWlYs6VEQ7kNvwGMNqFq&_nc_oc=AdqgkBaB0j_FoC-0WOJLQ_jROWeDF7w9yc3SE3sETY6nQJ-AvWehe7TRBE3vwr66GI4&_nc_zt=23&_nc_ht=scontent.fqfd1-1.fna&_nc_gid=WpSX3cEZHdcfw-Vc3rWyyg&_nc_ss=7b3a8&oh=00_AQVQPy1MTXhtv1tdQWWncn5IyIlWQiucRZUqZ-VXn-GygA&oe=6B2DE394"
+          data-fb-logo="https://scontent.fqfd1-2.fna.fbcdn.net/v/t39.30808-6/815209448_1120896860893085_4335882176324401110_n.jpg?stp=dst-jpg_tt6&cstp=mx1600x1600&ctp=s1600x1600&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=IJweDQ9LwXYQ7kNvwF7Y6yg&_nc_oc=AdpKNDSKiYfO7tZcL4-J91DASGIryn85A3hiM_UZQSWoxZAL7pChApc-ot81xz_2LpQ&_nc_zt=23&_nc_ht=scontent.fqfd1-2.fna&_nc_gid=-UMcd8EtudUt8Pym2zY68A&_nc_ss=7b3a8&oh=00_AQWj5xftP8rvR_vNsqdbI_ipOkXh4ssCN0GV9sbE0-3Sag&oe=6B2DF163"
           alt="مكتبة الإخوة براهيمي"
           class="w-12 h-12 rounded-full object-cover border-2 border-white bg-yellow-300"
           onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.src=this.dataset.fbLogo;}else{this.style.display='none';document.getElementById('logoFallback').classList.remove('hidden');}"
@@ -126,4 +126,352 @@
           <h4 class="text-lg font-bold">سلة التسوق</h4>
           <button onclick="closeCartDrawer()" class="text-slate-500 font-bold">✕</button>
         </div>
-        <div id="
+        <div id="cartItems" class="space-y-2"></div>
+        <div class="flex items-center justify-between pt-3 border-t font-bold text-base">
+          <span>المجموع:</span>
+          <span id="cartTotal">0 دج</span>
+        </div>
+      </div>
+      <div class="space-y-2 pt-4 border-t">
+        <input id="customerName" placeholder="الاسم الكامل" class="w-full border rounded-lg px-3 py-2" />
+        <input id="customerPhone" placeholder="رقم الهاتف" class="w-full border rounded-lg px-3 py-2" />
+        <button onclick="openInvoiceModal(null)" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold py-2 rounded-lg">
+          معاينة الفاتورة
+        </button>
+        <button onclick="submitOrder()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg">
+          تأكيد الطلب وإصدار الفاتورة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الفاتورة -->
+  <div id="invoiceModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl border">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div class="flex items-center gap-3">
+          <img
+            src="./logo.webp"
+            data-fb-logo="https://scontent.fqfd1-2.fna.fbcdn.net/v/t39.30808-6/815209448_1120896860893085_4335882176324401110_n.jpg?stp=dst-jpg_tt6&cstp=mx1600x1600&ctp=s1600x1600&_nc_cat=110&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=IJweDQ9LwXYQ7kNvwF7Y6yg&_nc_oc=AdpKNDSKiYfO7tZcL4-J91DASGIryn85A3hiM_UZQSWoxZAL7pChApc-ot81xz_2LpQ&_nc_zt=23&_nc_ht=scontent.fqfd1-2.fna&_nc_gid=-UMcd8EtudUt8Pym2zY68A&_nc_ss=7b3a8&oh=00_AQWj5xftP8rvR_vNsqdbI_ipOkXh4ssCN0GV9sbE0-3Sag&oe=6B2DF163"
+            alt="شعار المكتبة"
+            class="w-11 h-11 rounded-full object-cover border bg-yellow-300"
+            onerror="if(!this.dataset.triedFb){this.dataset.triedFb='1';this.src=this.dataset.fbLogo;}else{this.style.display='none';}"
+          />
+          <div>
+            <h4 class="text-lg font-extrabold text-blue-900">فاتورة — مكتبة الإخوة براهيمي</h4>
+            <p id="invMeta" class="text-xs text-slate-500"></p>
+          </div>
+        </div>
+        <button onclick="closeInvoiceModal()" class="no-print text-slate-500 font-bold text-lg">✕</button>
+      </div>
+      <div id="invCustomer" class="text-sm bg-slate-50 p-3 rounded-lg border"></div>
+      <div id="invItems" class="space-y-2 text-sm max-h-60 overflow-y-auto"></div>
+      <div class="flex items-center justify-between border-t pt-3 text-lg font-extrabold">
+        <span>المجموع الكلي:</span>
+        <span id="invTotal" class="text-blue-700">0 دج</span>
+      </div>
+      <div class="no-print flex justify-end gap-2 pt-2">
+        <button onclick="closeInvoiceModal()" class="px-4 py-2 rounded-lg bg-slate-200 font-semibold">إغلاق</button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold">طباعة الفاتورة</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "PUT_YOUR_API_KEY",
+      authDomain: "library-brothers-brahimi23.firebaseapp.com",
+      projectId: "library-brothers-brahimi23",
+      storageBucket: "library-brothers-brahimi23.appspot.com",
+      messagingSenderId: "PUT_YOUR_SENDER_ID",
+      appId: "PUT_YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let products = [];
+    let cart = [];
+    let isAdminUnlocked = false;
+    let lang = "ar";
+    let selectedCategory = "all";
+
+    const PLACEHOLDER_IMG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
+          <rect width="400" height="240" fill="#e2e8f0"/>
+          <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#475569" font-family="sans-serif" font-size="18">بدون صورة</text>
+        </svg>`
+      );
+
+    function escapeAttr(val) {
+      return String(val ?? "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function safeImageUrl(url) {
+      const trimmed = String(url ?? "").trim();
+      if (!trimmed) return "";
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/|data:image\/)/i.test(trimmed)) return trimmed;
+      return "";
+    }
+
+    function fileToCompressedDataUrl(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function calcCartTotal(items = cart) {
+      return items.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0);
+    }
+
+    window.toggleLang = () => {
+      lang = lang === "ar" ? "fr" : "ar";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = lang === "ar" ? "FR" : "AR";
+    };
+
+    window.setCategory = (cat) => {
+      selectedCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        const active = btn.dataset.cat === cat;
+        btn.className = `cat-btn px-4 py-2 rounded-full text-sm font-bold ${
+          active ? "bg-blue-700 text-white" : "bg-slate-200 text-slate-800"
+        }`;
+      });
+      window.renderStoreProducts();
+    };
+
+    window.handleModeButtonClick = () => {
+      if (isAdminUnlocked) {
+        window.switchMode("admin");
+        return;
+      }
+      const modal = document.getElementById("pinModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("pinInput").focus();
+    };
+
+    window.closePinModal = () => {
+      const modal = document.getElementById("pinModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.getElementById("pinInput").value = "";
+    };
+
+    window.verifyPin = () => {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin === "123vivaDZ2003") {
+        isAdminUnlocked = true;
+        window.closePinModal();
+        window.switchMode("admin");
+      } else {
+        alert("الرمز غير صحيح");
+      }
+    };
+
+    window.switchMode = (mode) => {
+      const adminPanel = document.getElementById("adminPanel");
+      if (mode === "admin" && isAdminUnlocked) {
+        adminPanel.classList.remove("hidden");
+        adminPanel.scrollIntoView({ behavior: "smooth" });
+      } else {
+        adminPanel.classList.add("hidden");
+      }
+      window.renderStoreProducts();
+    };
+
+    window.addProduct = async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("prodName").value.trim();
+      const price = Number(document.getElementById("prodPrice").value);
+      const category = document.getElementById("prodCategory").value;
+      const fileInput = document.getElementById("prodImageFile");
+      const file = fileInput?.files?.[0];
+      if (!name || !price) return;
+
+      let image = "";
+      if (file) {
+        image = await fileToCompressedDataUrl(file);
+      }
+
+      await addDoc(collection(db, "products"), {
+        name,
+        price,
+        category,
+        image,
+        createdAt: Date.now()
+      });
+      e.target.reset();
+      alert("تمت إضافة المنتج إلى Firestore");
+    };
+
+    window.deleteProduct = async (id) => {
+      if (!isAdminUnlocked) {
+        alert("ادخل إلى لوحة التحكم أولاً");
+        return;
+      }
+      if (!confirm("هل أنت متأكد من حذف هذا المنتج؟")) return;
+      await deleteDoc(doc(db, "products", id));
+    };
+
+    window.addToCart = (id) => {
+      const item = products.find((p) => p.id === id);
+      if (!item) return;
+      const existing = cart.find((c) => c.id === item.id);
+      if (existing) {
+        existing.qty = (existing.qty || 1) + 1;
+      } else {
+        cart.push({
+          id: item.id,
+          name: item.name,
+          price: Number(item.price) || 0,
+          qty: 1,
+          category: item.category || "أدوات مدرسية",
+          image: safeImageUrl(item.image)
+        });
+      }
+      const totalQty = cart.reduce((s, c) => s + (c.qty || 1), 0);
+      document.getElementById("cartCount").textContent = totalQty;
+      renderCart();
+    };
+
+    function renderCart() {
+      const box = document.getElementById("cartItems");
+      const totalEl = document.getElementById("cartTotal");
+      const total = calcCartTotal(cart);
+
+      box.innerHTML = cart.length
+        ? cart.map((c) => {
+            const imgSrc = safeImageUrl(c.image) || PLACEHOLDER_IMG;
+            const lineTotal = (Number(c.price) || 0) * (Number(c.qty) || 1);
+            return `
+              <div class="p-2 bg-slate-100 rounded flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(c.name)}" class="w-10 h-10 object-cover rounded" onerror="this.src='${PLACEHOLDER_IMG}'" />
+                  <div>
+                    <div class="text-sm font-semibold">${escapeAttr(c.name)}</div>
+                    <div class="text-xs text-slate-500">${escapeAttr(c.price)} دج × ${c.qty || 1}</div>
+                  </div>
+                </div>
+                <b>${lineTotal} دج</b>
+              </div>
+            `;
+          }).join("")
+        : "<p class='text-slate-500 text-sm'>السلة فارغة</p>";
+
+      if (totalEl) totalEl.textContent = `${total} دج`;
+    }
+
+    window.openCartDrawer = () => {
+      const d = document.getElementById("cartDrawer");
+      d.classList.remove("hidden");
+      d.classList.add("flex");
+      renderCart();
+    };
+
+    window.closeCartDrawer = () => {
+      const d = document.getElementById("cartDrawer");
+      d.classList.add("hidden");
+      d.classList.remove("flex");
+    };
+
+    window.openInvoiceModal = (orderData) => {
+      const isSavedOrder = Boolean(orderData);
+      const items = isSavedOrder ? (orderData.items || []) : cart;
+      if (!items.length) {
+        alert("أضف منتجاً واحداً على الأقل لعرض الفاتورة");
+        return;
+      }
+      const name = isSavedOrder ? orderData.customerName : (document.getElementById("customerName").value.trim() || "زبون");
+      const phone = isSavedOrder ? orderData.customerPhone : (document.getElementById("customerPhone").value.trim() || "-");
+      const invNo = orderData?.invoiceNo || `INV-${Date.now().toString().slice(-6)}`;
+      const dateStr = new Date(orderData?.createdAt || Date.now()).toLocaleString("ar-DZ");
+      const total = isSavedOrder ? (orderData.total ?? calcCartTotal(items)) : calcCartTotal(items);
+
+      document.getElementById("invMeta").textContent = `رقم: ${invNo} • ${dateStr}`;
+      document.getElementById("invCustomer").innerHTML = `<b>الزبون:</b> ${escapeAttr(name)} — <b>الهاتف:</b> ${escapeAttr(phone)}`;
+      document.getElementById("invItems").innerHTML = items.map((c) => {
+        const qty = Number(c.qty) || 1;
+        const price = Number(c.price) || 0;
+        const imgSrc = safeImageUrl(c.image) || PLACEHOLDER_IMG;
+        return `
+          <div class="flex items-center justify-between gap-2 border-b pb-2">
+            <div class="flex items-center gap-2">
+              <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(c.name)}" class="w-9 h-9 object-cover rounded" onerror="this.src='${PLACEHOLDER_IMG}'" />
+              <span>${escapeAttr(c.name)} <small class="text-slate-500">(×${qty})</small></span>
+            </div>
+            <b>${qty * price} دج</b>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("invTotal").textContent = `${total} دج`;
+
+      const modal = document.getElementById("invoiceModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeInvoiceModal = () => {
+      const modal = document.getElementById("invoiceModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.submitOrder = async () => {
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      if (!name || !phone || !cart.length) {
+        alert("أدخل الاسم والهاتف وأضف منتجاً واحداً على الأقل");
+        return;
+      }
+      const total = calcCartTotal(cart);
+      const invoiceNo = `INV-${Date.now().toString().slice(-6)}`;
+      const orderPayload = {
+        invoiceNo,
+        customerName: name,
+        customerPhone: phone,
+        items: cart,
+        total,
+        createdAt: Date.now()
+      };
+      await addDoc(collection(db, "orders"), orderPayload);
+      cart = [];
+      document.getElementById("cartCount").textContent = "0";
+      document.getElementById("customerName").value = "";
+      document.getElementById("customerPhone").value = "";
+      window.closeCartDrawer();
+      renderCart();
+      window.openInvoiceModal(orderPayload);
+    };
+
+    window.renderStoreProducts = () => {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const filtered = products.filter((p) => {
+        const matchesSearch = (p.name || "").toLowerCase().includes(q);
+        const matchesCat = selectedCategory === "all" || (p.category || "أدوات مدرسية") === selectedCategory;
+        return matches
