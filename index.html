@@ -18,9 +18,9 @@
   <header class="bg-blue-700 text-white shadow">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img id="brandLogo" src="./logo.webp" alt="مكتبة الإخوة براهيمي"
+        <img id="brandLogo" src="https://scontent.fqfd1-2.fna.fbcdn.net/v/t39.30808-6/815209448_1120896860893085_4335882176324401110_n.jpg?stp=dst-jpg_tt6&amp;cstp=mx1600x1600&amp;ctp=s1600x1600&amp;_nc_cat=110&amp;_nc_map=urlgen_bucketless&amp;ccb=1-7&amp;_nc_sid=6ee11a&amp;_nc_ohc=IJweDQ9LwXYQ7kNvwF7Y6yg&amp;_nc_oc=AdpKNDSKiYfO7tZcL4-J91DASGIryn85A3hiM_UZQSWoxZAL7pChApc-ot81xz_2LpQ&amp;_nc_zt=23&amp;_nc_ht=scontent.fqfd1-2.fna&amp;_nc_gid=-UMcd8EtudUt8Pym2zY68A&amp;_nc_ss=7b3a8&amp;oh=00_AQWj5xftP8rvR_vNsqdbI_ipOkXh4ssCN0GV9sbE0-3Sag&amp;oe=6B2DF163" alt="مكتبة الإخوة براهيمي"
           class="w-12 h-12 rounded-full object-cover border-2 border-white bg-yellow-300"
-          onerror="this.style.display='none';document.getElementById('logoFallback').classList.remove('hidden');" />
+          onerror="if(!this.dataset.t){this.dataset.t='1';this.src='./logo.webp';}else{this.style.display='none';document.getElementById('logoFallback').classList.remove('hidden');}" />
         <div id="logoFallback" class="hidden w-12 h-12 rounded-full bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center border-2 border-white">ب</div>
         <div>
           <h1 class="text-2xl font-bold" data-i18n="title">مكتبة الإخوة براهيمي</h1>
@@ -63,8 +63,7 @@
   <div id="pinModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl p-6 w-full max-w-sm space-y-3 shadow-xl">
       <h4 class="text-lg font-bold">دخول لوحة التحكم</h4>
-      <input id="adminEmail" type="email" placeholder="البريد الإلكتروني" class="w-full border rounded-lg px-3 py-2" />
-      <input id="adminPass" type="password" placeholder="كلمة المرور" class="w-full border rounded-lg px-3 py-2"
+      <input id="adminPass" type="password" placeholder="أدخل كلمة المرور" class="w-full border rounded-lg px-3 py-2"
         onkeydown="if(event.key==='Enter')verifyPin()" />
       <div class="flex justify-end gap-2">
         <button onclick="closePinModal()" class="px-4 py-2 rounded-lg bg-slate-200">إلغاء</button>
@@ -131,7 +130,7 @@
     <div class="bg-white rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl border">
       <div class="flex items-center justify-between border-b pb-3">
         <div class="flex items-center gap-3">
-          <img src="./logo.webp" alt="" class="w-11 h-11 rounded-full object-cover border bg-yellow-300" onerror="this.style.display='none'" />
+          <img src="https://scontent.fqfd1-2.fna.fbcdn.net/v/t39.30808-6/815209448_1120896860893085_4335882176324401110_n.jpg?stp=dst-jpg_tt6&amp;cstp=mx1600x1600&amp;ctp=s1600x1600&amp;_nc_cat=110&amp;_nc_map=urlgen_bucketless&amp;ccb=1-7&amp;_nc_sid=6ee11a&amp;_nc_ohc=IJweDQ9LwXYQ7kNvwF7Y6yg&amp;_nc_oc=AdpKNDSKiYfO7tZcL4-J91DASGIryn85A3hiM_UZQSWoxZAL7pChApc-ot81xz_2LpQ&amp;_nc_zt=23&amp;_nc_ht=scontent.fqfd1-2.fna&amp;_nc_gid=-UMcd8EtudUt8Pym2zY68A&amp;_nc_ss=7b3a8&amp;oh=00_AQWj5xftP8rvR_vNsqdbI_ipOkXh4ssCN0GV9sbE0-3Sag&amp;oe=6B2DF163" alt="" class="w-11 h-11 rounded-full object-cover border bg-yellow-300" onerror="if(!this.dataset.t){this.dataset.t='1';this.src='./logo.webp';}else{this.style.display='none';}" />
           <div>
             <h4 class="text-lg font-extrabold text-blue-900">فاتورة — مكتبة الإخوة براهيمي</h4>
             <p id="invMeta" class="text-xs text-slate-500"></p>
@@ -173,6 +172,8 @@
     };
     // رقم واتساب المكتبة بصيغة دولية بدون + (مثال: 213555123456). اتركه فارغاً لتعطيل الزر.
     const WHATSAPP_NUMBER = "";
+    // حساب المدير في Firebase (يُنشأ مرة واحدة). كلمة المرور هي التي تُكتب في نافذة الدخول فقط، ولا تُخزَّن في الكود.
+    const ADMIN_EMAIL = "admin@brahimi.com";
     /* ================================= */
 
     const app = initializeApp(firebaseConfig);
@@ -468,7 +469,7 @@
     window.handleModeButtonClick = () => {
       if (isAdmin) return window.switchMode("admin");
       const m = $("pinModal"); m.classList.remove("hidden"); m.classList.add("flex");
-      $("adminEmail").focus();
+      $("adminPass").focus();
     };
     window.closePinModal = () => {
       const m = $("pinModal"); m.classList.add("hidden"); m.classList.remove("flex");
@@ -476,9 +477,9 @@
     };
     window.verifyPin = async () => {
       try {
-        await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPass").value);
+        await signInWithEmailAndPassword(auth, ADMIN_EMAIL, $("adminPass").value);
         closePinModal();
-      } catch (e) { alert("البريد أو كلمة المرور غير صحيحة"); }
+      } catch (e) { alert("كلمة المرور غير صحيحة"); }
     };
     window.adminLogout = () => signOut(auth);
     window.switchMode = (mode) => {
