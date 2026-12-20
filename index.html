@@ -5,12 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مكتبة الإخوة براهيمي</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #invoiceModal, #invoiceModal * { visibility: visible; }
+      #invoiceModal { position: static; inset: auto; background: white; padding: 0; }
+      .no-print { display: none !important; }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900">
   <header class="bg-blue-700 text-white shadow">
     <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img src="./logo.webp" alt="مكتبة الإخوة براهيمي" class="w-12 h-12 rounded-full object-cover border-2 border-white bg-yellow-300" />
+        <img
+          id="brandLogo"
+          src="./logo.webp"
+          alt="مكتبة الإخوة براهيمي"
+          class="w-12 h-12 rounded-full object-cover border-2 border-white bg-yellow-300"
+          onerror="this.style.display='none'; document.getElementById('logoFallback').classList.remove('hidden');"
+        />
+        <div id="logoFallback" class="hidden w-12 h-12 rounded-full bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center border-2 border-white">
+          ب
+        </div>
         <div>
           <h1 class="text-2xl font-bold">مكتبة الإخوة براهيمي</h1>
           <p class="text-sm text-blue-100">كتب • أدوات مدرسية • مستلزمات مكتبية</p>
@@ -80,7 +97,7 @@
         <button onclick="switchMode('store')" class="text-sm bg-slate-200 px-3 py-1.5 rounded-lg">العودة للمتجر</button>
       </div>
       <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
-        <input type="text" id="prodImage" placeholder="رابط الصورة (اختياري)" class="border rounded-lg px-3 py-2" />
+        <input type="text" id="prodImage" placeholder="رابط الصورة (https://... أو ./img.jpg)" class="border rounded-lg px-3 py-2" />
         <select id="prodCategory" class="border rounded-lg px-3 py-2">
           <option value="أدوات مدرسية">أدوات مدرسية</option>
           <option value="روايات">روايات</option>
@@ -117,9 +134,43 @@
       <div class="space-y-2 pt-4 border-t">
         <input id="customerName" placeholder="الاسم الكامل" class="w-full border rounded-lg px-3 py-2" />
         <input id="customerPhone" placeholder="رقم الهاتف" class="w-full border rounded-lg px-3 py-2" />
-        <button onclick="submitOrder()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg">
-          تأكيد الطلب
+        <button onclick="openInvoiceModal(null)" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold py-2 rounded-lg">
+          معاينة الفاتورة
         </button>
+        <button onclick="submitOrder()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg">
+          تأكيد الطلب وإصدار الفاتورة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الفاتورة -->
+  <div id="invoiceModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl border">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div class="flex items-center gap-3">
+          <img
+            src="./logo.webp"
+            alt="شعار المكتبة"
+            class="w-11 h-11 rounded-full object-cover border bg-yellow-300"
+            onerror="this.style.display='none'"
+          />
+          <div>
+            <h4 class="text-lg font-extrabold text-blue-900">فاتورة — مكتبة الإخوة براهيمي</h4>
+            <p id="invMeta" class="text-xs text-slate-500"></p>
+          </div>
+        </div>
+        <button onclick="closeInvoiceModal()" class="no-print text-slate-500 font-bold text-lg">✕</button>
+      </div>
+      <div id="invCustomer" class="text-sm bg-slate-50 p-3 rounded-lg border"></div>
+      <div id="invItems" class="space-y-2 text-sm max-h-60 overflow-y-auto"></div>
+      <div class="flex items-center justify-between border-t pt-3 text-lg font-extrabold">
+        <span>المجموع الكلي:</span>
+        <span id="invTotal" class="text-blue-700">0 دج</span>
+      </div>
+      <div class="no-print flex justify-end gap-2 pt-2">
+        <button onclick="closeInvoiceModal()" class="px-4 py-2 rounded-lg bg-slate-200 font-semibold">إغلاق</button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold">طباعة الفاتورة</button>
       </div>
     </div>
   </div>
@@ -148,6 +199,15 @@
     let lang = "ar";
     let selectedCategory = "all";
 
+    const PLACEHOLDER_IMG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
+          <rect width="400" height="240" fill="#e2e8f0"/>
+          <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#475569" font-family="sans-serif" font-size="18">بدون صورة</text>
+        </svg>`
+      );
+
     function escapeAttr(val) {
       return String(val ?? "").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     }
@@ -155,8 +215,12 @@
     function safeImageUrl(url) {
       const trimmed = String(url ?? "").trim();
       if (!trimmed) return "";
-      if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(trimmed)) return trimmed;
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/|data:image\/)/i.test(trimmed)) return trimmed;
       return "";
+    }
+
+    function calcCartTotal(items = cart) {
+      return items.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0);
     }
 
     window.toggleLang = () => {
@@ -221,7 +285,12 @@
       const name = document.getElementById("prodName").value.trim();
       const price = Number(document.getElementById("prodPrice").value);
       const category = document.getElementById("prodCategory").value;
-      const image = safeImageUrl(document.getElementById("prodImage").value);
+      const rawImg = document.getElementById("prodImage").value.trim();
+      const image = safeImageUrl(rawImg);
+      if (rawImg && !image) {
+        alert("رابط الصورة غير صالح. استعمل رابطاً يبدأ بـ https:// أو ./");
+        return;
+      }
       if (!name || !price) return;
       await addDoc(collection(db, "products"), {
         name,
@@ -237,40 +306,49 @@
     window.addToCart = (id) => {
       const item = products.find((p) => p.id === id);
       if (!item) return;
-      cart.push({
-        id: item.id,
-        name: item.name,
-        price: item.price,
-        category: item.category || "أدوات مدرسية",
-        image: safeImageUrl(item.image)
-      });
-      document.getElementById("cartCount").textContent = cart.length;
+      const existing = cart.find((c) => c.id === item.id);
+      if (existing) {
+        existing.qty = (existing.qty || 1) + 1;
+      } else {
+        cart.push({
+          id: item.id,
+          name: item.name,
+          price: Number(item.price) || 0,
+          qty: 1,
+          category: item.category || "أدوات مدرسية",
+          image: safeImageUrl(item.image)
+        });
+      }
+      const totalQty = cart.reduce((s, c) => s + (c.qty || 1), 0);
+      document.getElementById("cartCount").textContent = totalQty;
       renderCart();
     };
 
     function renderCart() {
       const box = document.getElementById("cartItems");
       const totalEl = document.getElementById("cartTotal");
-      const total = cart.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+      const total = calcCartTotal(cart);
 
       box.innerHTML = cart.length
         ? cart.map((c) => {
-            const imgSrc = safeImageUrl(c.image);
+            const imgSrc = safeImageUrl(c.image) || PLACEHOLDER_IMG;
+            const lineTotal = (Number(c.price) || 0) * (Number(c.qty) || 1);
             return `
               <div class="p-2 bg-slate-100 rounded flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
-                  ${imgSrc ? `<img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(c.name)}" class="w-10 h-10 object-cover rounded" />` : ""}
-                  <span>${escapeAttr(c.name)}</span>
+                  <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(c.name)}" class="w-10 h-10 object-cover rounded" onerror="this.src='${PLACEHOLDER_IMG}'" />
+                  <div>
+                    <div class="text-sm font-semibold">${escapeAttr(c.name)}</div>
+                    <div class="text-xs text-slate-500">${escapeAttr(c.price)} دج × ${c.qty || 1}</div>
+                  </div>
                 </div>
-                <b>${escapeAttr(c.price)} دج</b>
+                <b>${lineTotal} دج</b>
               </div>
             `;
           }).join("")
         : "<p class='text-slate-500 text-sm'>السلة فارغة</p>";
 
-      if (totalEl) {
-        totalEl.textContent = `${total} دج`;
-      }
+      if (totalEl) totalEl.textContent = `${total} دج`;
     }
 
     window.openCartDrawer = () => {
@@ -286,6 +364,48 @@
       d.classList.remove("flex");
     };
 
+    window.openInvoiceModal = (orderData) => {
+      const isSavedOrder = Boolean(orderData);
+      const items = isSavedOrder ? (orderData.items || []) : cart;
+      if (!items.length) {
+        alert("أضف منتجاً واحداً على الأقل لعرض الفاتورة");
+        return;
+      }
+      const name = isSavedOrder ? orderData.customerName : (document.getElementById("customerName").value.trim() || "زبون");
+      const phone = isSavedOrder ? orderData.customerPhone : (document.getElementById("customerPhone").value.trim() || "-");
+      const invNo = orderData?.invoiceNo || `INV-${Date.now().toString().slice(-6)}`;
+      const dateStr = new Date(orderData?.createdAt || Date.now()).toLocaleString("ar-DZ");
+      const total = isSavedOrder ? (orderData.total ?? calcCartTotal(items)) : calcCartTotal(items);
+
+      document.getElementById("invMeta").textContent = `رقم: ${invNo} • ${dateStr}`;
+      document.getElementById("invCustomer").innerHTML = `<b>الزبون:</b> ${escapeAttr(name)} — <b>الهاتف:</b> ${escapeAttr(phone)}`;
+      document.getElementById("invItems").innerHTML = items.map((c) => {
+        const qty = Number(c.qty) || 1;
+        const price = Number(c.price) || 0;
+        const imgSrc = safeImageUrl(c.image) || PLACEHOLDER_IMG;
+        return `
+          <div class="flex items-center justify-between gap-2 border-b pb-2">
+            <div class="flex items-center gap-2">
+              <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(c.name)}" class="w-9 h-9 object-cover rounded" onerror="this.src='${PLACEHOLDER_IMG}'" />
+              <span>${escapeAttr(c.name)} <small class="text-slate-500">(×${qty})</small></span>
+            </div>
+            <b>${qty * price} دج</b>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("invTotal").textContent = `${total} دج`;
+
+      const modal = document.getElementById("invoiceModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeInvoiceModal = () => {
+      const modal = document.getElementById("invoiceModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
     window.submitOrder = async () => {
       const name = document.getElementById("customerName").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
@@ -293,21 +413,24 @@
         alert("أدخل الاسم والهاتف وأضف منتجاً واحداً على الأقل");
         return;
       }
-      const total = cart.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
-      await addDoc(collection(db, "orders"), {
+      const total = calcCartTotal(cart);
+      const invoiceNo = `INV-${Date.now().toString().slice(-6)}`;
+      const orderPayload = {
+        invoiceNo,
         customerName: name,
         customerPhone: phone,
         items: cart,
         total,
         createdAt: Date.now()
-      });
+      };
+      await addDoc(collection(db, "orders"), orderPayload);
       cart = [];
       document.getElementById("cartCount").textContent = "0";
       document.getElementById("customerName").value = "";
       document.getElementById("customerPhone").value = "";
       window.closeCartDrawer();
       renderCart();
-      alert("تم إرسال طلبك بنجاح");
+      window.openInvoiceModal(orderPayload);
     };
 
     window.renderStoreProducts = () => {
@@ -320,11 +443,11 @@
       document.getElementById("productsCount").textContent = filtered.length;
       document.getElementById("productsGrid").innerHTML = filtered.length
         ? filtered.map((p) => {
-            const imgSrc = safeImageUrl(p.image);
+            const imgSrc = safeImageUrl(p.image) || PLACEHOLDER_IMG;
             return `
               <div class="bg-white border rounded-xl p-4 flex flex-col justify-between gap-4 shadow-sm">
                 <div>
-                  ${imgSrc ? `<img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.name)}" class="w-full h-44 object-cover rounded-lg mb-3" />` : ""}
+                  <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(p.name)}" class="w-full h-44 object-cover rounded-lg mb-3" onerror="this.src='${PLACEHOLDER_IMG}'" />
                   <span class="inline-block text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded mb-1">${escapeAttr(p.category || "أدوات مدرسية")}</span>
                   <h4 class="font-bold text-lg">${escapeAttr(p.name)}</h4>
                   <p class="text-blue-700 font-extrabold mt-1">${escapeAttr(p.price)} دج</p>
@@ -345,8 +468,19 @@
 
     onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => {
       const orders = snap.docs.map((d) => d.data());
+      window._ordersCache = orders;
       document.getElementById("ordersList").innerHTML = orders.length
-        ? orders.map((o) => `<div class="p-3 bg-slate-50 border rounded-lg"><b>${escapeAttr(o.customerName)}</b> — ${escapeAttr(o.customerPhone)} (${(o.items || []).length} منتجات — ${escapeAttr(o.total || 0)} دج)</div>`).join("")
+        ? orders.map((o, i) => `
+            <div class="p-3 bg-slate-50 border rounded-lg flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <b>${escapeAttr(o.customerName)}</b> — ${escapeAttr(o.customerPhone)}
+                (${(o.items || []).length} منتجات — <b>${escapeAttr(o.total || 0)} دج</b>)
+              </div>
+              <button onclick="openInvoiceModal(window._ordersCache[${i}])" class="text-xs bg-blue-700 text-white px-3 py-1 rounded-lg font-bold">
+                فاتورة
+              </button>
+            </div>
+          `).join("")
         : "<p class='text-slate-500'>لا توجد طلبيات بعد.</p>";
     });
   </script>
