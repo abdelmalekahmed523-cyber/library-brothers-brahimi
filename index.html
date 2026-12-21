@@ -1,4 +1,5 @@
 اللهم صلي وسلم على نبينا محمد وعلى آله وَصَحْبِهِ أجمعين
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -300,11 +301,12 @@
             <button onclick="switchMode('store')" class="text-sm bg-slate-200 px-3 py-1.5 rounded-lg font-bold">العودة للمتجر</button>
           </div>
         </div>
-        <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3">
           <input type="file" id="prodImageFile" accept="image/*" multiple class="border rounded-xl px-3 py-2 bg-white text-sm" />
           <select id="prodCategory" class="border rounded-xl px-3 py-2 bg-white"></select>
           <input id="prodName" required placeholder="اسم المنتج (مثال: كراس 96 صفحة)" class="border rounded-xl px-3 py-2" />
           <input id="prodPrice" type="number" step="0.01" min="0" required placeholder="السعر (دج)" class="border rounded-xl px-3 py-2" />
+          <input id="prodStock" type="number" min="0" value="10" required placeholder="الكمية المتوفرة" class="border rounded-xl px-3 py-2" />
           <button id="addProdBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-4 py-2">إضافة منتج</button>
         </form>
         <div>
@@ -431,7 +433,7 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">اسم المنتج</label>
           <input id="editProdName" required class="w-full border rounded-xl px-3 py-2" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">التصنيف</label>
             <select id="editProdCategory" class="w-full border rounded-xl px-3 py-2 bg-white"></select>
@@ -439,6 +441,10 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">السعر (دج)</label>
             <input id="editProdPrice" type="number" step="0.01" min="0" required class="w-full border rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الكمية المتوفرة</label>
+            <input id="editProdStock" type="number" min="0" required class="w-full border rounded-xl px-3 py-2" />
           </div>
         </div>
         <div>
@@ -716,7 +722,7 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    const CATEGORIES = ["روايات", "محافظ", "كتب مدرسية", "كتب خارجية","كتب دينية وقرآن","أدوات مدرسية"];
+    const CATEGORIES = ["روايات", "محافظ", "كتب مدرسية", "كتب خارجية", "أدوات مدرسية"];
     const WILAYAS = [
       { code: "01", name: "أدرار", price: 800 },
       { code: "02", name: "الشلف", price: 800 },
@@ -845,6 +851,11 @@
       return /^(https?:\/\/|\/|\.\/|\.\.\/|data:image\/)/i.test(s) ? s : "";
     }
 
+    function getStock(p) {
+      const n = Number(p?.stock);
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 99;
+    }
+
     function getProductImages(p) {
       const arr = Array.isArray(p?.images) ? p.images.map(safeImageUrl).filter(Boolean) : [];
       if (arr.length) return arr;
@@ -905,6 +916,7 @@
       $("productsCount").textContent = list.length;
       grid.innerHTML = list.length ? list.map((p) => {
         const imgs = getProductImages(p);
+        const stock = getStock(p);
         const mainImg = imgs[0] || PLACEHOLDER_IMG;
         const multiBadge = imgs.length > 1
           ? `<span class="absolute top-2.5 right-2.5 bg-walnut/90 text-amber-200 text-xs font-extrabold px-2.5 py-1 rounded-full border border-amber-300/30">${imgs.length} صور</span>`
@@ -930,10 +942,13 @@
               <span class="text-xs text-blue-800 font-bold">${esc(catLabel(p.category))}</span>
               <h4 class="font-bold text-walnut">${esc(p.name)}</h4>
               ${thumbsHtml}
+              <div class="text-xs font-bold ${stock > 0 ? "text-emerald-700" : "text-red-600"}">
+                ${stock > 0 ? `المتبقي: ${stock}` : "نفذت الكمية"}
+              </div>
               <div class="mt-auto flex items-center justify-between gap-2 pt-1">
                 <b class="text-lg text-walnut">${esc(fmt(p.price))}</b>
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <button onclick="addToCart('${esc(p.id)}')" class="bg-amber-500 hover:bg-amber-400 text-walnut font-extrabold px-3 py-2 rounded-lg text-sm">${t("add")}</button>
+                  <button ${stock <= 0 ? "disabled" : ""} onclick="addToCart('${esc(p.id)}')" class="${stock <= 0 ? "bg-slate-300 text-slate-600 cursor-not-allowed" : "bg-amber-500 hover:bg-amber-400 text-walnut"} font-extrabold px-3 py-2 rounded-lg text-sm">${stock <= 0 ? "نفذ" : t("add")}</button>
                   ${adminBtns}
                 </div>
               </div>
@@ -947,7 +962,7 @@
         <div class="flex items-center justify-between gap-2 p-2 bg-slate-50 border rounded-lg">
           <div class="flex items-center gap-2">
             <img src="${esc(getProductImages(p)[0] || PLACEHOLDER_IMG)}" class="w-10 h-10 object-contain bg-white border rounded" alt="" />
-            <span>${esc(p.name)} — ${esc(p.category)} — <b>${esc(p.price)} دج</b> <span class="text-xs text-slate-500">(${getProductImages(p).length} صور)</span></span>
+            <span>${esc(p.name)} — ${esc(p.category)} — <b>${esc(p.price)} دج</b> — <span class="font-bold text-emerald-700">الكمية: ${getStock(p)}</span> <span class="text-xs text-slate-500">(${getProductImages(p).length} صور)</span></span>
           </div>
           <div class="flex items-center gap-1.5">
             <button onclick="openEditProductModal('${esc(p.id)}')" class="bg-blue-100 text-blue-800 px-2.5 py-1 rounded font-bold">تعديل</button>
@@ -977,6 +992,7 @@
       $("editProdName").value = p.name || "";
       $("editProdCategory").value = CATEGORIES.includes(p.category) ? p.category : CATEGORIES[0];
       $("editProdPrice").value = Number(p.price) || 0;
+      $("editProdStock").value = getStock(p);
       $("editProdImageFiles").value = "";
       editImagesDraft = [...getProductImages(p)];
       renderEditImages();
@@ -995,6 +1011,7 @@
       const name = $("editProdName").value.trim();
       const category = $("editProdCategory").value;
       const price = Number($("editProdPrice").value);
+      const stock = Math.max(0, Math.floor(Number($("editProdStock").value) || 0));
       const newFiles = Array.from($("editProdImageFiles").files || []);
       if (!id || !name || !(price >= 0)) return;
       const btn = $("saveEditProdBtn"); btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
@@ -1004,7 +1021,7 @@
           : [];
         const images = [...editImagesDraft, ...added].slice(0, 5);
         const image = images[0] || "";
-        await updateDoc(doc(db, "products", id), { name, category, price, image, images });
+        await updateDoc(doc(db, "products", id), { name, category, price, stock, image, images });
         cart = cart.map((c) => c.id === id ? { ...c, name, price, image } : c);
         renderCart();
         closeEditProductModal();
@@ -1042,6 +1059,7 @@
       if (!isAdmin) return alert("سجّل الدخول أولاً");
       const name = $("prodName").value.trim();
       const price = Number($("prodPrice").value);
+      const stock = Math.max(0, Math.floor(Number($("prodStock").value) || 0));
       const category = $("prodCategory").value;
       const files = Array.from($("prodImageFile").files || []).slice(0, 5);
       if (!name || !(price >= 0)) return;
@@ -1051,7 +1069,7 @@
           ? await Promise.all(files.map((f) => fileToCompressedDataUrl(f, 900, 0.78)))
           : [];
         const image = images[0] || "";
-        await addDoc(collection(db, "products"), { name, price, category, image, images, createdAt: Date.now() });
+        await addDoc(collection(db, "products"), { name, price, stock, category, image, images, createdAt: Date.now() });
         e.target.reset();
       } catch (err) {
         console.error(err);
@@ -1088,8 +1106,12 @@
     window.addToCart = (id) => {
       const p = products.find((x) => x.id === id);
       if (!p) return;
+      const stock = getStock(p);
+      if (stock <= 0) return alert("نفذت الكمية لهذا المنتج");
       const ex = cart.find((c) => c.id === id);
-      if (ex) ex.qty += 1;
+      const nextQty = (ex ? ex.qty : 0) + 1;
+      if (nextQty > stock) return alert(`الكمية المتوفرة فقط ${stock}`);
+      if (ex) ex.qty = nextQty;
       else cart.push({ id: p.id, name: p.name, price: Number(p.price) || 0, qty: 1, image: getProductImages(p)[0] || "" });
       renderCart();
       showToast(lang === "fr" ? `Ajouté au panier : ${p.name}` : `تمت إضافة «${p.name}» إلى السلة`);
@@ -1097,7 +1119,11 @@
     window.changeQty = (id, d) => {
       const it = cart.find((c) => c.id === id);
       if (!it) return;
-      it.qty += d;
+      const p = products.find((x) => x.id === id);
+      const stock = p ? getStock(p) : 999;
+      const nextQty = it.qty + d;
+      if (d > 0 && nextQty > stock) return alert(`الكمية المتوفرة فقط ${stock}`);
+      it.qty = nextQty;
       if (it.qty <= 0) cart = cart.filter((c) => c.id !== id);
       renderCart();
     };
@@ -1201,6 +1227,13 @@
           const msg = `طلب جديد #${ref.id.slice(0, 6)} من ${order.customerName} (${order.customerPhone})\n${order.deliveryType === "delivery" ? "توصيل: " + order.address : "استلام من المكتبة"}\n${lines}\nالمجموع: ${order.total} دج`;
           $("waBtn").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
           $("waBtn").classList.remove("hidden");
+        }
+        for (const item of cart) {
+          const p = products.find((x) => x.id === item.id);
+          if (p && typeof p.stock === "number") {
+            const left = Math.max(0, p.stock - (item.qty || 1));
+            updateDoc(doc(db, "products", item.id), { stock: left }).catch((e) => console.error(e));
+          }
         }
         cart = []; renderCart();
         $("customerName").value = ""; $("customerPhone").value = ""; $("customerAddress").value = "";
