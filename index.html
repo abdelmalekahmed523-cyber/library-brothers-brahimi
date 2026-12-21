@@ -653,7 +653,7 @@
               </div>
               <span class="text-amber-300 text-sm tracking-wider" aria-label="التقييم ${c.rating} من 5">${renderStars(c.rating)}</span>
             </div>
-            ${c.firstBook ? `<p class="text-xs text-amber-200/90 bg-black/20 inline-block px-2.5 py-1 rounded-lg">أول كتاب / اقتراح: ${escapeHTML(c.firstBook)}</p>` : ""}
+            ${c.firstBook ? `<p class="text-xs text-amber-200/90 bg-black/20 inline-block px-2.5 py-1 rounded-lg">: ${escapeHTML(c.firstBook)}</p>` : ""}
             <p class="text-sm text-cream/95 leading-relaxed">${escapeHTML(c.text)}</p>
           </article>
         `).join("");
