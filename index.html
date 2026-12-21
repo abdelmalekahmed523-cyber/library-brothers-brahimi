@@ -716,7 +716,7 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    const CATEGORIES = ["روايات", "محافظ", "كتب مدرسية", "كتب خارجية","كتب دينية","أدوات مدرسية"];
+     const CATEGORIES = ["روايات", "محافظ", "كتب مدرسية", "كتب خارجية","كتب دينية","أدوات مدرسية"];
     const WILAYAS = [
       { code: "01", name: "أدرار", price: 800 },
       { code: "02", name: "الشلف", price: 800 },
@@ -779,8 +779,6 @@
      { code: "59", name: "الأبيض سيدي الشيخ", price: 800 }
     { code: "60", name: "العريشة", price: 800 }
     { code: "61", name: "القنطرة", price: 800 }
-
-
     ];
     function getDeliveryInfo() {
       const dt = $("deliveryType") ? $("deliveryType").value : "pickup";
