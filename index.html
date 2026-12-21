@@ -476,8 +476,10 @@
         <input id="customerPhone" inputmode="tel" data-i18n-ph="phone" placeholder="رقم الهاتف (مثال: 0555123456)" class="w-full border rounded-lg px-3 py-2" />
         <select id="deliveryType" onchange="toggleAddress()" class="w-full border rounded-lg px-3 py-2">
           <option value="pickup" data-i18n="pickup">استلام من المكتبة</option>
-          <option value="delivery" data-i18n="delivery">توصيل</option>
+          <option value="city" data-i18n="cityDelivery">التوصيل داخل المدينة (مجانا)</option>
+          <option value="delivery" data-i18n="delivery">توصيل للولايات (56 ولاية)</option>
         </select>
+        <select id="customerWilaya" onchange="renderCart()" class="hidden w-full border rounded-lg px-3 py-2 bg-white"></select>
         <input id="customerAddress" data-i18n-ph="address" placeholder="العنوان" class="hidden w-full border rounded-lg px-3 py-2" />
         <button onclick="openInvoiceModal(null)" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold py-2 rounded-lg" data-i18n="preview">معاينة الفاتورة</button>
         <button id="submitBtn" onclick="submitOrder()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg" data-i18n="confirm">تأكيد الطلب وإصدار الفاتورة</button>
@@ -715,6 +717,74 @@
     const auth = getAuth(app);
 
     const CATEGORIES = ["روايات", "محافظ", "كتب مدرسية", "كتب خارجية", "أدوات مدرسية"];
+    const WILAYAS = [
+      { code: "01", name: "أدرار", price: 800 },
+      { code: "02", name: "الشلف", price: 800 },
+      { code: "03", name: "الأغواط", price: 800 },
+      { code: "04", name: "أم البواقي", price: 800 },
+      { code: "05", name: "باتنة", price: 800 },
+      { code: "06", name: "بجاية", price: 800 },
+      { code: "07", name: "بسكرة", price: 800 },
+      { code: "08", name: "بشار", price: 800 },
+      { code: "09", name: "البليدة", price: 800 },
+      { code: "10", name: "البويرة", price: 800 },
+      { code: "11", name: "تمنراست", price: 800 },
+      { code: "12", name: "تبسة", price: 800 },
+      { code: "13", name: "تلمسان", price: 800 },
+      { code: "14", name: "تيارت", price: 800 },
+      { code: "15", name: "تيزي وزو", price: 800 },
+      { code: "16", name: "الجزائر", price: 800 },
+      { code: "17", name: "الجلفة", price: 800 },
+      { code: "18", name: "جيجل", price: 800 },
+      { code: "19", name: "سطيف", price: 800 },
+      { code: "20", name: "سعيدة", price: 800 },
+      { code: "21", name: "سكيكدة", price: 800 },
+      { code: "22", name: "سيدي بلعباس", price: 800 },
+      { code: "23", name: "عنابة", price: 800 },
+      { code: "24", name: "قالمة", price: 800 },
+      { code: "25", name: "قسنطينة", price: 800 },
+      { code: "26", name: "المدية", price: 800 },
+      { code: "27", name: "مستغانم", price: 800 },
+      { code: "28", name: "المسيلة", price: 800 },
+      { code: "29", name: "معسكر", price: 800 },
+      { code: "30", name: "ورقلة", price: 800 },
+      { code: "31", name: "وهران", price: 800 },
+      { code: "32", name: "البيض", price: 800 },
+      { code: "33", name: "إليزي", price: 800 },
+      { code: "34", name: "برج بوعريريج", price: 800 },
+      { code: "35", name: "بومرداس", price: 800 },
+      { code: "36", name: "الطارف", price: 800 },
+      { code: "37", name: "تندوف", price: 800 },
+      { code: "38", name: "تيسمسيلت", price: 800 },
+      { code: "39", name: "الوادي", price: 800 },
+      { code: "40", name: "خنشلة", price: 800 },
+      { code: "41", name: "سوق أهراس", price: 800 },
+      { code: "42", name: "تيبازة", price: 800 },
+      { code: "43", name: "ميلة", price: 800 },
+      { code: "44", name: "عين الدفلى", price: 800 },
+      { code: "45", name: "النعامة", price: 800 },
+      { code: "46", name: "عين تموشنت", price: 800 },
+      { code: "47", name: "غرداية", price: 800 },
+      { code: "48", name: "غليزان", price: 800 },
+      { code: "49", name: "تيميمون", price: 800 },
+      { code: "50", name: "برج باجي مختار", price: 800 },
+      { code: "51", name: "أولاد جلال", price: 800 },
+      { code: "52", name: "بني عباس", price: 800 },
+      { code: "53", name: "عين صالح", price: 800 },
+      { code: "54", name: "عين قزام", price: 800 },
+      { code: "55", name: "تقرت", price: 800 },
+      { code: "56", name: "جانت", price: 800 }
+    ];
+    function getDeliveryInfo() {
+      const dt = $("deliveryType") ? $("deliveryType").value : "pickup";
+      if (dt === "city") return { type: "city", wilaya: "", fee: 0, label: "التوصيل داخل المدينة (مجانا)" };
+      if (dt === "delivery") {
+        const wCode = $("customerWilaya") ? $("customerWilaya").value : "";
+        const w = WILAYAS.find((x) => x.code === wCode) || WILAYAS[0];
+        return { type: "delivery", wilaya: `${w.code} - ${w.name}`, fee: w.price, label: `توصيل: ${w.code} - ${w.name}` };
+      }
+      return { type: "pickup", wilaya: "", fee: 0, label: "استلام من المكتبة" };
+    }
     const FR_CAT = { "all": "Tout", "روايات": "Romans", "محافظ": "Cartables", "كتب مدرسية": "Livres scolaires", "كتب خارجية": "Livres parascolaires", "أدوات مدرسية": "Fournitures" };
     const I18N = {
       ar: {
@@ -732,7 +802,7 @@
         badge: "اطلب الآن واستلم من المكتبة أو بالتوصيل",
         subtitle: "مكتبة وراقة تجمع بين الكتب والمقررات المدرسية، المحافظ والأدوات المكتبية.",
         search: "ابحث عن كتاب، كراس، قلم، حقيبة...", available: "المنتجات المتوفرة", cartTitle: "سلة التسوق", total: "المجموع:",
-        name: "الاسم الكامل", phone: "رقم الهاتف (مثال: 0555123456)", address: "العنوان", pickup: "استلام من المكتبة", delivery: "توصيل",
+        name: "الاسم الكامل", phone: "رقم الهاتف (مثال: 0555123456)", address: "العنوان", pickup: "استلام من المكتبة", cityDelivery: "التوصيل داخل المدينة (مجانا)", delivery: "توصيل للولايات (56 ولاية)",
         preview: "معاينة الفاتورة", confirm: "تأكيد الطلب وإصدار الفاتورة", all: "الكل", add: "أضف إلى السلة", empty: "السلة فارغة", none: "لا توجد منتجات", dz: "دج", loading: "جارٍ التحميل...",
         openCart: "فتح السلة"
       },
@@ -751,7 +821,7 @@
         badge: "Commandez maintenant : retrait en magasin ou livraison",
         subtitle: "Librairie et papeterie : livres, cartables et fournitures scolaires.",
         search: "Chercher un livre, cahier, stylo, cartable...", available: "Produits disponibles", cartTitle: "Panier", total: "Total :",
-        name: "Nom complet", phone: "Téléphone (ex : 0555123456)", address: "Adresse", pickup: "Retrait en magasin", delivery: "Livraison",
+        name: "Nom complet", phone: "Téléphone (ex : 0555123456)", address: "Adresse", pickup: "Retrait en magasin", cityDelivery: "Livraison en ville (Gratuit)", delivery: "Livraison vers les wilayas (56)",
         preview: "Aperçu de la facture", confirm: "Confirmer la commande", all: "Tout", add: "Ajouter au panier", empty: "Panier vide", none: "Aucun produit", dz: "DA", loading: "Chargement...",
         openCart: "Ouvrir le panier"
       }
@@ -952,7 +1022,7 @@
             <b>${esc(o.customerName)} — ${esc(o.customerPhone)}</b>
             <span class="text-xs text-slate-500">${esc(new Date(o.createdAt).toLocaleString("ar-DZ"))}</span>
           </div>
-          <div>${o.deliveryType === "delivery" ? "توصيل: " + esc(o.address) : "استلام من المكتبة"}</div>
+          <div>${o.deliveryType === "city" ? "التوصيل داخل المدينة (مجانا): " + esc(o.address || "") : o.deliveryType === "delivery" ? "توصيل (" + esc(o.wilaya || "") + " - " + esc(o.deliveryFee || 0) + " دج): " + esc(o.address || "") : "استلام من المكتبة"}</div>
           <div class="text-slate-600">${(o.items || []).map((i) => `${esc(i.name)} ×${esc(i.qty)}`).join("، ")}</div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <b>${esc(o.total)} دج</b>
@@ -1048,20 +1118,29 @@
             <button onclick="changeQty('${esc(c.id)}',1)" class="w-7 h-7 rounded bg-white border font-bold">+</button>
           </div>
         </div>`).join("") : `<p class='text-slate-500 text-sm'>${t("empty")}</p>`;
-      $("cartTotal").textContent = fmt(calcTotal());
+      const dInfo = getDeliveryInfo();
+      const grandTotal = calcTotal() + (cart.length ? dInfo.fee : 0);
+      $("cartTotal").textContent = cart.length && dInfo.fee > 0
+        ? `${fmt(grandTotal)} (${t("dz") === "DA" ? "livraison" : "شامل التوصيل"} ${fmt(dInfo.fee)})`
+        : fmt(grandTotal);
       updateCartCount();
     }
 
     window.openCartDrawer = () => { const d = $("cartDrawer"); d.classList.remove("hidden"); d.classList.add("flex"); };
     window.closeCartDrawer = () => { const d = $("cartDrawer"); d.classList.add("hidden"); d.classList.remove("flex"); };
-    window.toggleAddress = () => { $("customerAddress").classList.toggle("hidden", $("deliveryType").value !== "delivery"); };
+    window.toggleAddress = () => {
+      const dt = $("deliveryType").value;
+      $("customerWilaya").classList.toggle("hidden", dt !== "delivery");
+      $("customerAddress").classList.toggle("hidden", dt === "pickup");
+      renderCart();
+    };
 
     function readCustomer() {
       const name = $("customerName").value.trim();
       const phone = $("customerPhone").value.replace(/[\s.-]/g, "");
-      const deliveryType = $("deliveryType").value;
+      const dInfo = getDeliveryInfo();
       const address = $("customerAddress").value.trim();
-      return { name, phone, deliveryType, address };
+      return { name, phone, deliveryType: dInfo.type, wilaya: dInfo.wilaya, deliveryFee: dInfo.fee, address };
     }
 
     window.openInvoiceModal = (order) => {
@@ -1070,12 +1149,16 @@
       else {
         if (!cart.length) return alert(t("empty"));
         const c = readCustomer();
-        data = { customerName: c.name, customerPhone: c.phone, deliveryType: c.deliveryType, address: c.address,
-          items: cart.map(({ name, price, qty }) => ({ name, price, qty })), total: calcTotal(), createdAt: Date.now() };
+        data = { customerName: c.name, customerPhone: c.phone, deliveryType: c.deliveryType, wilaya: c.wilaya, deliveryFee: c.deliveryFee, address: c.address,
+          items: cart.map(({ name, price, qty }) => ({ name, price, qty })), total: calcTotal() + c.deliveryFee, createdAt: Date.now() };
       }
       $("invMeta").textContent = new Date(data.createdAt).toLocaleString("ar-DZ") + (data.id ? ` — رقم: ${data.id.slice(0, 6)}` : "");
-      $("invCustomer").innerHTML = `الزبون: <b>${esc(data.customerName || "-")}</b> — الهاتف: <b>${esc(data.customerPhone || "-")}</b><br>` +
-        (data.deliveryType === "delivery" ? `التوصيل إلى: ${esc(data.address)}` : "استلام من المكتبة");
+      const delivText = data.deliveryType === "city"
+        ? `التوصيل داخل المدينة (مجانا)${data.address ? " — " + esc(data.address) : ""}`
+        : data.deliveryType === "delivery"
+          ? `التوصيل إلى: ${esc(data.wilaya || "")}${data.address ? " — " + esc(data.address) : ""} (${esc(data.deliveryFee || 0)} دج)`
+          : "استلام من المكتبة";
+      $("invCustomer").innerHTML = `الزبون: <b>${esc(data.customerName || "-")}</b> — الهاتف: <b>${esc(data.customerPhone || "-")}</b><br>${delivText}`;
       $("invItems").innerHTML = data.items.map((i) => `
         <div class="flex items-center justify-between border-b pb-1">
           <span>${esc(i.name)} <span class="text-slate-500">(${esc(i.price)} دج × ${esc(i.qty)})</span></span>
@@ -1100,12 +1183,12 @@
       const c = readCustomer();
       if (c.name.length < 3) return alert("يرجى إدخال الاسم الكامل");
       if (!/^(0|\+213)[567]\d{8}$/.test(c.phone) && !/^0[2-4]\d{7,8}$/.test(c.phone)) return alert("رقم الهاتف غير صالح (مثال: 0555123456)");
-      if (c.deliveryType === "delivery" && c.address.length < 5) return alert("يرجى إدخال عنوان التوصيل");
+      if ((c.deliveryType === "delivery" || c.deliveryType === "city") && c.address.length < 5) return alert("يرجى إدخال عنوان التوصيل");
 
       const order = {
-        customerName: c.name, customerPhone: c.phone, deliveryType: c.deliveryType, address: c.address,
+        customerName: c.name, customerPhone: c.phone, deliveryType: c.deliveryType, wilaya: c.wilaya, deliveryFee: c.deliveryFee, address: c.address,
         items: cart.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
-        total: calcTotal(), status: "جديد", createdAt: Date.now()
+        total: calcTotal() + c.deliveryFee, status: "جديد", createdAt: Date.now()
       };
       const btn = $("submitBtn"); btn.disabled = true;
       try {
@@ -1257,6 +1340,7 @@
     const catOptions = CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join("");
     $("prodCategory").innerHTML = catOptions;
     $("editProdCategory").innerHTML = catOptions;
+    $("customerWilaya").innerHTML = WILAYAS.map((w) => `<option value="${w.code}">${w.code} - ${w.name} (${w.price} دج)</option>`).join("");
     applyLang();
   </script>
 </body>
