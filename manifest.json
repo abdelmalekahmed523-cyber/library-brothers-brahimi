@@ -1,0 +1,24 @@
+{
+  "name": "مكتبة الإخوة براهيمي",
+  "short_name": "براهيمي",
+  "description": "مكتبة ووراقة الإخوة براهيمي — كتب، أدوات مدرسية ومستلزمات مكتبية",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7efe2",
+  "theme_color": "#24150e",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
