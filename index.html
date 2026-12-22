@@ -3,6 +3,9 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#24150e" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="مكتبة ووراقة الإخوة براهيمي (Librairie Les Frères Brahimi) — مكتبة ووراقة تأسست سنة 2023 بإدارة كمال براهيمي وابنيه عبد المالك وفؤاد، وبمشاركة إبراهيم وابن العم يوسف." />
   <title>مكتبة الإخوة براهيمي | Librairie Les Frères Brahimi</title>
@@ -1651,6 +1654,13 @@
     $("customerWilaya").innerHTML = WILAYAS.map((w) => `<option value="${w.code}">${w.code} - ${w.name} (${w.price} دج)</option>`).join("");
     applyLang();
   </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>
-
