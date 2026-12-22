@@ -1,6 +1,4 @@
 اللهم صلي وسلم على نبينا محمد وعلى آله وَصَحْبِهِ أجمعين
-اللهم صلي وسلم على نبينا محمد وعلى آله وَصَحْبِهِ أجمعين
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -14,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
   <script>
     tailwind.config = {
       theme: {
@@ -115,6 +114,8 @@
       #invoiceModal, #invoiceModal * { visibility: visible; }
       #invoiceModal { position: static; inset: auto; background: white; padding: 0; }
       .no-print { display: none !important; }
+      #invoiceModal > div { max-height: none !important; overflow: visible !important; box-shadow: none !important; }
+      #invItems { max-height: none !important; overflow: visible !important; }
     }
 
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -320,7 +321,10 @@
           </div>
         </form>
         <div>
-          <h4 class="font-bold mb-2">إدارة المنتجات الحالية</h4>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h4 class="font-bold">إدارة المنتجات الحالية <span id="adminProductsCount" class="text-xs bg-slate-200 text-slate-700 rounded-full px-2 py-0.5 mr-1">0</span></h4>
+            <input id="adminSearchInput" type="search" oninput="renderAdminProducts()" placeholder="ابحث بالاسم أو التصنيف أو المؤلف أو دار النشر..." class="w-full sm:w-96 border rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
           <div id="adminProductsList" class="space-y-2 text-sm text-slate-700 mb-6"></div>
           <h4 class="font-bold mb-2">الطلبيات الواردة</h4>
           <div id="ordersList" class="space-y-2 text-sm text-slate-700"></div>
@@ -458,6 +462,16 @@
             <input id="editProdStock" type="number" min="0" required class="w-full border rounded-xl px-3 py-2" />
           </div>
         </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">المؤلف (اختياري)</label>
+            <input id="editProdAuthor" class="w-full border rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">دار النشر (اختياري)</label>
+            <input id="editProdPublisher" class="w-full border rounded-xl px-3 py-2" />
+          </div>
+        </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">الصور الحالية (يمكن حذف صورة)</label>
           <div id="editExistingImages" class="flex flex-wrap gap-2"></div>
@@ -498,15 +512,14 @@
         </select>
         <select id="customerWilaya" onchange="renderCart()" class="hidden w-full border rounded-lg px-3 py-2 bg-white"></select>
         <input id="customerAddress" data-i18n-ph="address" placeholder="العنوان" class="hidden w-full border rounded-lg px-3 py-2" />
-        <button onclick="openInvoiceModal(null)" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold py-2 rounded-lg" data-i18n="preview">معاينة الفاتورة</button>
-        <button id="submitBtn" onclick="submitOrder()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg" data-i18n="confirm">تأكيد الطلب وإصدار الفاتورة</button>
+        <button id="submitBtn" onclick="submitOrder()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-lg" data-i18n="confirm">تأكيد الطلبية</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== INVOICE MODAL ==================== -->
   <div id="invoiceModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl border">
+    <div class="bg-white rounded-2xl p-6 w-full max-w-lg space-y-4 shadow-2xl border max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-3">
         <div class="flex items-center gap-3">
           <img src="./logo.webp"
@@ -520,6 +533,7 @@
         </div>
         <button onclick="closeInvoiceModal()" class="no-print text-slate-500 font-bold text-lg">✕</button>
       </div>
+      <div id="invConfirmBanner" class="no-print hidden text-sm leading-relaxed bg-emerald-50 text-emerald-900 border border-emerald-300 rounded-xl p-3"></div>
       <div id="invCustomer" class="text-sm bg-slate-50 p-3 rounded-lg border"></div>
       <div id="invItems" class="space-y-2 text-sm max-h-60 overflow-y-auto"></div>
       <div class="flex items-center justify-between border-t pt-3 text-lg font-extrabold">
@@ -529,6 +543,7 @@
       <div class="no-print flex flex-wrap justify-end gap-2 pt-2">
         <a id="waBtn" target="_blank" rel="noopener" class="hidden px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">إرسال عبر واتساب</a>
         <button onclick="closeInvoiceModal()" class="px-4 py-2 rounded-lg bg-slate-200 font-semibold">إغلاق</button>
+        <button id="invPdfBtn" onclick="downloadCurrentInvoicePdf()" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-walnut font-bold">تحميل PDF</button>
         <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold">طباعة الفاتورة</button>
       </div>
     </div>
@@ -710,7 +725,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, query, orderBy
+      getFirestore, collection, addDoc, deleteDoc, updateDoc, doc, onSnapshot, query, orderBy, getDocs
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import {
       getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
@@ -830,7 +845,7 @@
         subtitle: "مكتبة وراقة تجمع بين الكتب والمقررات المدرسية، المحافظ والأدوات المكتبية.",
         search: "ابحث عن كتاب، كراس، قلم، حقيبة...", available: "المنتجات المتوفرة", cartTitle: "سلة التسوق", total: "المجموع:",
         name: "الاسم الكامل", phone: "رقم الهاتف (مثال: 0555123456)", address: "العنوان", pickup: "استلام من المكتبة", cityDelivery: "التوصيل داخل المدينة (مجانا)", delivery: "توصيل للولايات (65 ولاية)",
-        preview: "معاينة الفاتورة", confirm: "تأكيد الطلب وإصدار الفاتورة", all: "الكل", add: "أضف إلى السلة", empty: "السلة فارغة", none: "لا توجد منتجات", dz: "دج", loading: "جارٍ التحميل...",
+        preview: "معاينة الفاتورة", confirm: "تأكيد الطلبية", all: "الكل", add: "أضف إلى السلة", empty: "السلة فارغة", none: "لا توجد منتجات", dz: "دج", loading: "جارٍ التحميل...",
         openCart: "فتح السلة"
       },
       fr: {
@@ -908,6 +923,15 @@
     const calcTotal = (items = cart) => items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
     const catLabel = (c) => (lang === "fr" ? FR_CAT[c] || c : c === "all" ? "الكل" : c);
 
+    const normalizeText = (v) => String(v ?? "").toLowerCase().normalize("NFD")
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[ٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
+    const matchesQuery = (p, q) => {
+      if (!q) return true;
+      const hay = normalizeText([p.name, p.category, p.author, p.publisher].join(" "));
+      return q.split(" ").every((tok) => hay.includes(tok));
+    };
+
     window.toggleBookFields = () => {
       const cat = $("prodCategory")?.value || "";
       const box = $("bookExtraFields");
@@ -957,10 +981,9 @@
     window.renderStoreProducts = () => {
       const grid = $("productsGrid");
       if (!productsLoaded) { grid.innerHTML = `<p class="col-span-full text-center text-wood/70 py-10">${t("loading")}</p>`; return; }
-      const q = $("searchInput").value.trim().toLowerCase();
+      const q = normalizeText($("searchInput").value);
       const list = products.filter((p) =>
-        (selectedCategory === "all" || p.category === selectedCategory) &&
-        (!q || String(p.name).toLowerCase().includes(q)));
+        (selectedCategory === "all" || p.category === selectedCategory) && matchesQuery(p, q));
       $("productsCount").textContent = list.length;
       const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
       if (currentPage > totalPages) currentPage = totalPages;
@@ -971,6 +994,8 @@
         const imgs = getProductImages(p);
         const stock = getStock(p);
         const mainImg = imgs[0] || PLACEHOLDER_IMG;
+        const meta = (p.author ? `<div class="text-xs text-wood/80">${lang === "fr" ? "Auteur" : "المؤلف"}: ${esc(p.author)}</div>` : "") +
+          (p.publisher ? `<div class="text-xs text-wood/80">${lang === "fr" ? "Éditeur" : "دار النشر"}: ${esc(p.publisher)}</div>` : "");
         const multiBadge = imgs.length > 1
           ? `<span class="absolute top-2.5 right-2.5 bg-walnut/90 text-amber-200 text-xs font-extrabold px-2.5 py-1 rounded-full border border-amber-300/30">${imgs.length} صور</span>`
           : "";
@@ -994,6 +1019,7 @@
             <div class="p-4 flex flex-col gap-2 flex-1">
               <span class="text-xs text-blue-800 font-bold">${esc(catLabel(p.category))}</span>
               <h4 class="font-bold text-walnut">${esc(p.name)}</h4>
+              ${meta}
               ${thumbsHtml}
               <div class="text-xs font-bold ${stock > 0 ? "text-emerald-700" : "text-red-600"}">
                 ${stock > 0 ? `المتبقي: ${stock}` : "نفذت الكمية"}
@@ -1011,18 +1037,24 @@
     };
 
     function renderAdminProducts() {
-      $("adminProductsList").innerHTML = products.length ? products.map((p) => `
+      const box = $("adminProductsList");
+      if (!box) return;
+      const q = normalizeText($("adminSearchInput")?.value || "");
+      const list = q ? products.filter((p) => matchesQuery(p, q)) : products;
+      if ($("adminProductsCount")) $("adminProductsCount").textContent = q ? `${list.length} / ${products.length}` : products.length;
+      box.innerHTML = list.length ? list.map((p) => `
         <div class="flex items-center justify-between gap-2 p-2 bg-slate-50 border rounded-lg">
           <div class="flex items-center gap-2">
             <img src="${esc(getProductImages(p)[0] || PLACEHOLDER_IMG)}" class="w-10 h-10 object-contain bg-white border rounded" alt="" />
-            <span>${esc(p.name)} — ${esc(p.category)} — <b>${esc(p.price)} دج</b> — <span class="font-bold text-emerald-700">الكمية: ${getStock(p)}</span> <span class="text-xs text-slate-500">(${getProductImages(p).length} صور)</span></span>
+            <span>${esc(p.name)} — ${esc(p.category)}${p.author ? ` — <span class="text-slate-600">${esc(p.author)}</span>` : ""}${p.publisher ? ` — <span class="text-slate-600">${esc(p.publisher)}</span>` : ""} — <b>${esc(p.price)} دج</b> — <span class="font-bold text-emerald-700">الكمية: ${getStock(p)}</span> <span class="text-xs text-slate-500">(${getProductImages(p).length} صور)</span></span>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="openEditProductModal('${esc(p.id)}')" class="bg-blue-100 text-blue-800 px-2.5 py-1 rounded font-bold">تعديل</button>
             <button onclick="deleteProduct('${esc(p.id)}')" class="bg-red-100 text-red-700 px-2.5 py-1 rounded font-bold">حذف</button>
           </div>
-        </div>`).join("") : "<p class='text-slate-500'>لا توجد منتجات</p>";
+        </div>`).join("") : `<p class='text-slate-500'>${q ? "لا توجد نتائج مطابقة للبحث" : "لا توجد منتجات"}</p>`;
     }
+    window.renderAdminProducts = renderAdminProducts;
 
     function renderEditImages() {
       $("editExistingImages").innerHTML = editImagesDraft.length ? editImagesDraft.map((u, idx) => `
@@ -1046,6 +1078,8 @@
       $("editProdCategory").value = CATEGORIES.includes(p.category) ? p.category : CATEGORIES[0];
       $("editProdPrice").value = Number(p.price) || 0;
       $("editProdStock").value = getStock(p);
+      $("editProdAuthor").value = p.author || "";
+      $("editProdPublisher").value = p.publisher || "";
       $("editProdImageFiles").value = "";
       editImagesDraft = [...getProductImages(p)];
       renderEditImages();
@@ -1065,6 +1099,8 @@
       const category = $("editProdCategory").value;
       const price = Number($("editProdPrice").value);
       const stock = Math.max(0, Math.floor(Number($("editProdStock").value) || 0));
+      const author = $("editProdAuthor").value.trim();
+      const publisher = $("editProdPublisher").value.trim();
       const newFiles = Array.from($("editProdImageFiles").files || []);
       if (!id || !name || !(price >= 0)) return;
       const btn = $("saveEditProdBtn"); btn.disabled = true; btn.textContent = "جارٍ الحفظ...";
@@ -1074,7 +1110,7 @@
           : [];
         const images = [...editImagesDraft, ...added].slice(0, 5);
         const image = images[0] || "";
-        await updateDoc(doc(db, "products", id), { name, category, price, stock, image, images });
+        await updateDoc(doc(db, "products", id), { name, category, price, stock, image, images, author, publisher });
         cart = cart.map((c) => c.id === id ? { ...c, name, price, image } : c);
         renderCart();
         closeEditProductModal();
@@ -1146,11 +1182,12 @@
     };
 
     let toastTimer = null;
-    function showToast(msg) {
+    function showToast(msg, withCart = true) {
       const el = $("toast");
       const textEl = $("toastText");
       if (!el || !textEl) return;
       textEl.textContent = msg;
+      $("toastCartBtn")?.classList.toggle("hidden", !withCart);
       el.classList.remove("hidden");
       el.classList.add("flex");
       clearTimeout(toastTimer);
@@ -1228,15 +1265,19 @@
       return { name, phone, deliveryType: dInfo.type, wilaya: dInfo.wilaya, deliveryFee: dInfo.fee, address };
     }
 
-    window.openInvoiceModal = (order) => {
-      let data;
-      if (order) data = order;
-      else {
-        if (!cart.length) return alert(t("empty"));
-        const c = readCustomer();
-        data = { customerName: c.name, customerPhone: c.phone, deliveryType: c.deliveryType, wilaya: c.wilaya, deliveryFee: c.deliveryFee, address: c.address,
-          items: cart.map(({ name, price, qty }) => ({ name, price, qty })), total: calcTotal() + c.deliveryFee, createdAt: Date.now() };
-      }
+    let currentInvoice = null;
+
+    function confirmBannerHtml(o) {
+      const id6 = o.id ? String(o.id).slice(0, 6).toUpperCase() : "";
+      return lang === "fr"
+        ? `<b>✅ Commande confirmée !</b> N° #${esc(id6)}. Votre commande est enregistrée, le stock est mis à jour et la facture PDF (A4) est en cours de téléchargement.`
+        : `<b>✅ تم تأكيد طلبيتك بنجاح!</b> رقم الطلبية #${esc(id6)}. تم حفظ الطلبية وتحديث المخزون، وجارٍ تنزيل الفاتورة بصيغة PDF (A4) تلقائياً.`;
+    }
+
+    window.openInvoiceModal = (order, opts = {}) => {
+      if (!order || !Array.isArray(order.items)) return;
+      const data = order;
+      currentInvoice = data;
       $("invMeta").textContent = new Date(data.createdAt).toLocaleString("ar-DZ") + (data.id ? ` — رقم: ${data.id.slice(0, 6)}` : "");
       const delivText = data.deliveryType === "city"
         ? `التوصيل داخل المدينة (مجانا)${data.address ? " — " + esc(data.address) : ""}`
@@ -1251,18 +1292,143 @@
         </div>`).join("");
       $("invTotal").textContent = `${data.total} دج`;
 
+      const banner = $("invConfirmBanner");
+      if (opts.confirmed) { banner.innerHTML = confirmBannerHtml(data); banner.classList.remove("hidden"); }
+      else banner.classList.add("hidden");
+
       const wa = $("waBtn");
-      if (/^\d{10,15}$/.test(WHATSAPP_NUMBER) && !order) {
+      if (opts.confirmed && data.id && /^\d{10,15}$/.test(WHATSAPP_NUMBER)) {
         const lines = data.items.map((i) => `• ${i.name} ×${i.qty}`).join("\n");
-        const msg = `طلب جديد من ${data.customerName} (${data.customerPhone})\n${data.deliveryType === "delivery" ? "توصيل: " + data.address : "استلام من المكتبة"}\n${lines}\nالمجموع: ${data.total} دج`;
+        const msg = `طلب جديد #${data.id.slice(0, 6)} من ${data.customerName} (${data.customerPhone})\n${data.deliveryType === "delivery" ? "توصيل: " + data.address : data.deliveryType === "city" ? "توصيل داخل المدينة: " + data.address : "استلام من المكتبة"}\n${lines}\nالمجموع: ${data.total} دج`;
         wa.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-        wa.classList.toggle("hidden", !lastOrder);
+        wa.classList.remove("hidden");
       } else wa.classList.add("hidden");
 
       const m = $("invoiceModal"); m.classList.remove("hidden"); m.classList.add("flex");
     };
     window.closeInvoiceModal = () => { const m = $("invoiceModal"); m.classList.add("hidden"); m.classList.remove("flex"); };
 
+    // ---------- PDF invoice (A4) ----------
+    function getLogoDataUrl() {
+      try {
+        const img = $("brandLogo");
+        if (!img || !img.complete || !img.naturalWidth) return null;
+        const c = document.createElement("canvas"); c.width = 160; c.height = 160;
+        const sz = Math.min(img.naturalWidth, img.naturalHeight);
+        c.getContext("2d").drawImage(img, (img.naturalWidth - sz) / 2, (img.naturalHeight - sz) / 2, sz, sz, 0, 0, 160, 160);
+        return c.toDataURL("image/png");
+      } catch (e) { return null; }
+    }
+
+    function buildInvoiceHtml(data) {
+      const items = Array.isArray(data.items) ? data.items : [];
+      const subtotal = items.reduce((sum, i) => sum + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
+      const fee = Number(data.deliveryFee) || 0;
+      const num = data.id ? `#${String(data.id).slice(0, 6).toUpperCase()}` : "—";
+      const dateStr = new Date(data.createdAt || Date.now()).toLocaleString("ar-DZ");
+      const logo = getLogoDataUrl();
+      const logoHtml = logo
+        ? `<img src="${logo}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #d99b43;" />`
+        : `<div style="width:64px;height:64px;border-radius:50%;background:#d99b43;color:#24150e;font-weight:800;font-size:30px;line-height:64px;text-align:center;">ب</div>`;
+      const deliv = data.deliveryType === "city"
+        ? `التوصيل داخل المدينة (مجانا)${data.address ? " — " + esc(data.address) : ""}`
+        : data.deliveryType === "delivery"
+          ? `التوصيل إلى: ${esc(data.wilaya || "")}${data.address ? " — " + esc(data.address) : ""}`
+          : "استلام من المكتبة";
+      const th = "padding:9px 8px;background:#24150e;color:#f7efe2;font-size:13px;text-align:right;";
+      const td = "padding:9px 8px;border-bottom:1px solid #e5d9c6;font-size:13px;text-align:right;";
+      const rows = items.map((i, idx) => `
+        <tr style="page-break-inside:avoid;">
+          <td style="${td}width:34px;">${idx + 1}</td>
+          <td style="${td}">${esc(i.name)}</td>
+          <td style="${td}white-space:nowrap;">${esc(i.price)} دج</td>
+          <td style="${td}text-align:center;">${esc(i.qty)}</td>
+          <td style="${td}white-space:nowrap;font-weight:700;">${(Number(i.price) || 0) * (Number(i.qty) || 1)} دج</td>
+        </tr>`).join("");
+      return `
+      <div dir="rtl" style="width:718px;box-sizing:border-box;padding:6px;font-family:'Tajawal',sans-serif;color:#24150e;background:#fff;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:4px solid #d99b43;padding-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            ${logoHtml}
+            <div>
+              <div style="font-family:'Amiri',serif;font-size:24px;font-weight:700;color:#24150e;">مكتبة الإخوة براهيمي</div>
+              <div style="font-size:12px;color:#6b5a4c;">Librairie Les Frères Brahimi • منذ 2023</div>
+            </div>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-size:26px;font-weight:800;color:#1d4ed8;">فاتورة</div>
+            <div style="font-size:12px;color:#6b5a4c;">رقم: <b style="color:#24150e;">${esc(num)}</b></div>
+            <div style="font-size:12px;color:#6b5a4c;">${esc(dateStr)}</div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;background:#f7efe2;border:1px solid #e5d9c6;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.9;">
+          <div>الزبون: <b>${esc(data.customerName || "-")}</b></div>
+          <div>الهاتف: <b>${esc(data.customerPhone || "-")}</b></div>
+          <div>${deliv}</div>
+        </div>
+
+        <table style="width:100%;border-collapse:collapse;margin-top:16px;">
+          <thead><tr>
+            <th style="${th}width:34px;">#</th><th style="${th}">المنتج</th><th style="${th}">السعر</th><th style="${th}text-align:center;">الكمية</th><th style="${th}">المجموع</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+
+        <div style="margin-top:14px;margin-right:auto;width:260px;font-size:14px;page-break-inside:avoid;">
+          <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>مجموع المنتجات</span><b>${subtotal} دج</b></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>رسوم التوصيل</span><b>${fee > 0 ? fee + " دج" : "مجاناً"}</b></div>
+          <div style="display:flex;justify-content:space-between;padding:9px 12px;margin-top:4px;background:#24150e;color:#f7efe2;border-radius:8px;font-size:17px;font-weight:800;"><span>المجموع الكلي</span><span>${esc(data.total)} دج</span></div>
+        </div>
+
+        <div style="margin-top:28px;padding-top:12px;border-top:1px dashed #cdbba0;text-align:center;font-size:12px;color:#6b5a4c;line-height:1.9;page-break-inside:avoid;">
+          <div style="font-family:'Amiri',serif;font-size:16px;color:#24150e;">شكراً لثقتكم بمكتبة الإخوة براهيمي</div>
+          <div>واتساب: +${esc(WHATSAPP_NUMBER)} • Merci de votre confiance</div>
+        </div>
+      </div>`;
+    }
+
+    function loadHtml2Pdf() {
+      return new Promise((resolve, reject) => {
+        if (window.html2pdf) return resolve();
+        const sc = document.createElement("script");
+        sc.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+        sc.onload = () => resolve();
+        sc.onerror = () => reject(new Error("html2pdf load failed"));
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function downloadInvoicePdf(data) {
+      if (!window.html2pdf) await loadHtml2Pdf();
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "position:fixed;left:-10000px;top:0;width:718px;background:#fff;pointer-events:none;";
+      wrap.innerHTML = buildInvoiceHtml(data);
+      document.body.appendChild(wrap);
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const id6 = data.id ? String(data.id).slice(0, 6) : String(Date.now());
+        await window.html2pdf().set({
+          margin: [10, 10, 10, 10],
+          filename: `facture-brahimi-${id6}.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"], avoid: ["tr"] }
+        }).from(wrap.firstElementChild).save();
+      } finally { wrap.remove(); }
+    }
+
+    window.downloadCurrentInvoicePdf = async () => {
+      if (!currentInvoice) return;
+      const btn = $("invPdfBtn");
+      if (btn) btn.disabled = true;
+      try { await downloadInvoicePdf(currentInvoice); }
+      catch (err) { console.error(err); alert("تعذر إنشاء ملف PDF. تحقق من الاتصال بالإنترنت ثم حاول مجدداً."); }
+      finally { if (btn) btn.disabled = false; }
+    };
+
+    // ---------- single confirm button: save order, update stock, invoice + PDF ----------
     window.submitOrder = async () => {
       if (!cart.length) return alert(t("empty"));
       const c = readCustomer();
@@ -1270,36 +1436,55 @@
       if (!/^(0|\+213)[567]\d{8}$/.test(c.phone) && !/^0[2-4]\d{7,8}$/.test(c.phone)) return alert("رقم الهاتف غير صالح (مثال: 0555123456)");
       if ((c.deliveryType === "delivery" || c.deliveryType === "city") && c.address.length < 5) return alert("يرجى إدخال عنوان التوصيل");
 
+      for (const item of cart) {
+        const p = products.find((x) => x.id === item.id);
+        if (!p) return alert(`المنتج «${item.name}» لم يعد متوفراً.`);
+        if ((item.qty || 1) > getStock(p)) return alert(`الكمية المتوفرة من «${item.name}» هي ${getStock(p)} فقط.`);
+      }
+
       const order = {
         customerName: c.name, customerPhone: c.phone, deliveryType: c.deliveryType, wilaya: c.wilaya, deliveryFee: c.deliveryFee, address: c.address,
         items: cart.map(({ id, name, price, qty }) => ({ id, name, price, qty })),
         total: calcTotal() + c.deliveryFee, status: "جديد", createdAt: Date.now()
       };
-      const btn = $("submitBtn"); btn.disabled = true;
+      const btn = $("submitBtn");
+      btn.disabled = true;
+      btn.textContent = lang === "fr" ? "Confirmation..." : "جارٍ تأكيد الطلبية...";
+
+      let ref;
       try {
-        const ref = await addDoc(collection(db, "orders"), order);
-        lastOrder = { ...order, id: ref.id };
-        closeCartDrawer();
-        window.openInvoiceModal({ ...lastOrder });
-        if (/^\d{10,15}$/.test(WHATSAPP_NUMBER)) {
-          const lines = order.items.map((i) => `• ${i.name} ×${i.qty}`).join("\n");
-          const msg = `طلب جديد #${ref.id.slice(0, 6)} من ${order.customerName} (${order.customerPhone})\n${order.deliveryType === "delivery" ? "توصيل: " + order.address : "استلام من المكتبة"}\n${lines}\nالمجموع: ${order.total} دج`;
-          $("waBtn").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-          $("waBtn").classList.remove("hidden");
-        }
-        for (const item of cart) {
-          const p = products.find((x) => x.id === item.id);
-          if (p && typeof p.stock === "number") {
-            const left = Math.max(0, p.stock - (item.qty || 1));
-            updateDoc(doc(db, "products", item.id), { stock: left }).catch((e) => console.error(e));
-          }
-        }
-        cart = []; renderCart();
-        $("customerName").value = ""; $("customerPhone").value = ""; $("customerAddress").value = "";
+        ref = await addDoc(collection(db, "orders"), order);
       } catch (err) {
         console.error(err);
-        alert("تعذر إرسال الطلب. حاول مرة أخرى أو اتصل بالمكتبة.");
-      } finally { btn.disabled = false; }
+        alert("تعذر تأكيد الطلبية. حاول مرة أخرى أو اتصل بالمكتبة.");
+        btn.disabled = false; btn.textContent = t("confirm");
+        return;
+      }
+
+      lastOrder = { ...order, id: ref.id };
+
+      const stockResults = await Promise.allSettled(cart.map((item) => {
+        const p = products.find((x) => x.id === item.id);
+        if (p && typeof p.stock === "number") {
+          return updateDoc(doc(db, "products", item.id), { stock: Math.max(0, p.stock - (item.qty || 1)) });
+        }
+        return Promise.resolve();
+      }));
+      if (stockResults.some((r) => r.status === "rejected")) console.error("تعذر تحديث المخزون (تحقق من قواعد Firestore):", stockResults);
+
+      cart = []; renderCart();
+      $("customerName").value = ""; $("customerPhone").value = ""; $("customerAddress").value = "";
+      closeCartDrawer();
+      window.openInvoiceModal({ ...lastOrder }, { confirmed: true });
+      btn.disabled = false; btn.textContent = t("confirm");
+
+      try {
+        await downloadInvoicePdf(lastOrder);
+        showToast(lang === "fr" ? "Facture PDF téléchargée" : "تم تنزيل الفاتورة بصيغة PDF", false);
+      } catch (err) {
+        console.error(err);
+        showToast(lang === "fr" ? "PDF non téléchargé : utilisez « Télécharger PDF »" : "تعذر التنزيل التلقائي — استخدم زر «تحميل PDF»", false);
+      }
     };
 
     function startOrdersListener() {
@@ -1377,18 +1562,48 @@
       }
     });
 
-    onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")),
-      (snap) => {
-        products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        productsLoaded = true;
-        renderStoreProducts();
-        if (isAdmin) renderAdminProducts();
-      },
-      (err) => {
-        console.error(err);
-        productsLoaded = true;
-        $("productsGrid").innerHTML = "<p class='col-span-full text-center text-red-600 py-10'>تعذر تحميل المنتجات. تحقق من إعدادات Firebase وقواعد Firestore.</p>";
-      });
+    const tsOf = (v) => typeof v === "number" ? v : (v && typeof v.toMillis === "function" ? v.toMillis() : (Number(v) || 0));
+    function applyProductsSnapshot(snap) {
+      products = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((x, y) => tsOf(y.createdAt) - tsOf(x.createdAt));
+      productsLoaded = true;
+      renderStoreProducts();
+      if (isAdmin) renderAdminProducts();
+    }
+
+    let unsubProducts = null, productsFallbackActive = false;
+    function startProductsFallback(reason) {
+      if (productsFallbackActive) return;
+      productsFallbackActive = true;
+      console.warn("Products: falling back to plain collection read.", reason || "");
+      if (unsubProducts) { try { unsubProducts(); } catch (e) {} unsubProducts = null; }
+      unsubProducts = onSnapshot(collection(db, "products"),
+        applyProductsSnapshot,
+        (err) => {
+          console.error(err);
+          productsLoaded = true;
+          $("productsGrid").innerHTML = "<p class='col-span-full text-center text-red-600 py-10'>تعذر تحميل المنتجات. تحقق من إعدادات Firebase وقواعد Firestore.</p>";
+        });
+    }
+
+    function startProductsListener() {
+      let checkedMissing = false;
+      try {
+        unsubProducts = onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")),
+          (snap) => {
+            if (productsFallbackActive) return;
+            applyProductsSnapshot(snap);
+            // orderBy silently skips documents that lack "createdAt": compare with a plain read once.
+            if (!checkedMissing && !snap.metadata.fromCache) {
+              checkedMissing = true;
+              getDocs(collection(db, "products"))
+                .then((all) => { if (all.size > snap.size) startProductsFallback("some products have no createdAt"); })
+                .catch(() => {});
+            }
+          },
+          (err) => startProductsFallback(err));
+      } catch (err) { startProductsFallback(err); }
+    }
+    startProductsListener();
 
     let lbState = { images: [], index: 0, title: "", zoomed: false };
     function renderLightbox() {
@@ -1438,3 +1653,4 @@
   </script>
 </body>
 </html>
+
