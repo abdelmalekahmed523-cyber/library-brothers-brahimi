@@ -1,5 +1,4 @@
 اللهم صلي وسلم على نبينا محمد وعلى آله وَصَحْبِهِ أجمعين
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -277,7 +276,7 @@
             <input
               id="searchInput"
               type="text"
-              oninput="renderStoreProducts()"
+              oninput="currentPage = 1; renderStoreProducts()"
               data-i18n-ph="search"
               placeholder="ابحث عن كتاب، كراس، قلم، حقيبة..."
               class="w-full md:w-80 rounded-xl border border-amber-900/20 bg-[#f7efe2] px-4 py-2.5 text-sm text-walnut focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -288,6 +287,7 @@
 
         <div id="categoriesBar" class="flex flex-wrap gap-2"></div>
         <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        <div id="paginationBar" class="flex flex-wrap items-center justify-center gap-2 pt-2"></div>
       </div>
     </section>
 
@@ -301,13 +301,21 @@
             <button onclick="switchMode('store')" class="text-sm bg-slate-200 px-3 py-1.5 rounded-lg font-bold">العودة للمتجر</button>
           </div>
         </div>
-        <form onsubmit="addProduct(event)" class="grid grid-cols-1 sm:grid-cols-6 gap-3">
-          <input type="file" id="prodImageFile" accept="image/*" multiple class="border rounded-xl px-3 py-2 bg-white text-sm" />
-          <select id="prodCategory" class="border rounded-xl px-3 py-2 bg-white"></select>
-          <input id="prodName" required placeholder="اسم المنتج (مثال: كراس 96 صفحة)" class="border rounded-xl px-3 py-2" />
-          <input id="prodPrice" type="number" step="0.01" min="0" required placeholder="السعر (دج)" class="border rounded-xl px-3 py-2" />
-          <input id="prodStock" type="number" min="0" value="10" required placeholder="الكمية المتوفرة" class="border rounded-xl px-3 py-2" />
-          <button id="addProdBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-4 py-2">إضافة منتج</button>
+        <form onsubmit="addProduct(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <select id="prodCategory" onchange="toggleBookFields()" class="border rounded-xl px-3 py-2 bg-white"></select>
+            <input id="prodName" required placeholder="اسم المنتج (مثال: كراس 96 صفحة)" class="border rounded-xl px-3 py-2" />
+            <input id="prodPrice" type="number" step="0.01" min="0" required placeholder="السعر (دج)" class="border rounded-xl px-3 py-2" />
+            <input id="prodStock" type="number" min="0" value="10" required placeholder="الكمية المتوفرة" class="border rounded-xl px-3 py-2" />
+            <input type="file" id="prodImageFile" accept="image/*" multiple class="border rounded-xl px-3 py-2 bg-white text-sm" />
+          </div>
+          <div id="bookExtraFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="prodAuthor" placeholder="المؤلف / المعد (اختياري)" class="border rounded-xl px-3 py-2" />
+            <input id="prodPublisher" placeholder="دار النشر (اختياري)" class="border rounded-xl px-3 py-2" />
+          </div>
+          <div class="flex justify-end">
+            <button id="addProdBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl px-6 py-2.5">إضافة منتج</button>
+          </div>
         </form>
         <div>
           <h4 class="font-bold mb-2">إدارة المنتجات الحالية</h4>
@@ -484,7 +492,7 @@
         <select id="deliveryType" onchange="toggleAddress()" class="w-full border rounded-lg px-3 py-2">
           <option value="pickup" data-i18n="pickup">استلام من المكتبة</option>
           <option value="city" data-i18n="cityDelivery">التوصيل داخل المدينة (مجانا)</option>
-          <option value="delivery" data-i18n="delivery">توصيل للولايات (56 ولاية)</option>
+          <option value="delivery" data-i18n="delivery">توصيل للولايات (65 ولاية)</option>
         </select>
         <select id="customerWilaya" onchange="renderCart()" class="hidden w-full border rounded-lg px-3 py-2 bg-white"></select>
         <input id="customerAddress" data-i18n-ph="address" placeholder="العنوان" class="hidden w-full border rounded-lg px-3 py-2" />
@@ -723,65 +731,27 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
 
+    const PAGE_SIZE = 20;
     const CATEGORIES = ["روايات وكتب ثقافية","أكسسوارات مختلفة ", "محافظ","أجهزة الإعلام الآلي وملحقاته  ","كتب مدرسية", "كتب خارجية","كتب دينية وقرآن", "أدوات مدرسية"];
-    const WILAYAS = [
-      { code: "01", name: "أدرار", price: 800 },
-      { code: "02", name: "الشلف", price: 800 },
-      { code: "03", name: "الأغواط", price: 800 },
-      { code: "04", name: "أم البواقي", price: 800 },
-      { code: "05", name: "باتنة", price: 800 },
-      { code: "06", name: "بجاية", price: 800 },
-      { code: "07", name: "بسكرة", price: 800 },
-      { code: "08", name: "بشار", price: 800 },
-      { code: "09", name: "البليدة", price: 800 },
-      { code: "10", name: "البويرة", price: 800 },
-      { code: "11", name: "تمنراست", price: 800 },
-      { code: "12", name: "تبسة", price: 800 },
-      { code: "13", name: "تلمسان", price: 800 },
-      { code: "14", name: "تيارت", price: 800 },
-      { code: "15", name: "تيزي وزو", price: 800 },
-      { code: "16", name: "الجزائر", price: 800 },
-      { code: "17", name: "الجلفة", price: 800 },
-      { code: "18", name: "جيجل", price: 800 },
-      { code: "19", name: "سطيف", price: 800 },
-      { code: "20", name: "سعيدة", price: 800 },
-      { code: "21", name: "سكيكدة", price: 800 },
-      { code: "22", name: "سيدي بلعباس", price: 800 },
-      { code: "23", name: "عنابة", price: 800 },
-      { code: "24", name: "قالمة", price: 800 },
-      { code: "25", name: "قسنطينة", price: 800 },
-      { code: "26", name: "المدية", price: 800 },
-      { code: "27", name: "مستغانم", price: 800 },
-      { code: "28", name: "المسيلة", price: 800 },
-      { code: "29", name: "معسكر", price: 800 },
-      { code: "30", name: "ورقلة", price: 800 },
-      { code: "31", name: "وهران", price: 800 },
-      { code: "32", name: "البيض", price: 800 },
-      { code: "33", name: "إليزي", price: 800 },
-      { code: "34", name: "برج بوعريريج", price: 800 },
-      { code: "35", name: "بومرداس", price: 800 },
-      { code: "36", name: "الطارف", price: 800 },
-      { code: "37", name: "تندوف", price: 800 },
-      { code: "38", name: "تيسمسيلت", price: 800 },
-      { code: "39", name: "الوادي", price: 800 },
-      { code: "40", name: "خنشلة", price: 800 },
-      { code: "41", name: "سوق أهراس", price: 800 },
-      { code: "42", name: "تيبازة", price: 800 },
-      { code: "43", name: "ميلة", price: 800 },
-      { code: "44", name: "عين الدفلى", price: 800 },
-      { code: "45", name: "النعامة", price: 800 },
-      { code: "46", name: "عين تموشنت", price: 800 },
-      { code: "47", name: "غرداية", price: 800 },
-      { code: "48", name: "غليزان", price: 800 },
-      { code: "49", name: "تيميمون", price: 800 },
-      { code: "50", name: "برج باجي مختار", price: 800 },
-      { code: "51", name: "أولاد جلال", price: 800 },
-      { code: "52", name: "بني عباس", price: 800 },
-      { code: "53", name: "عين صالح", price: 800 },
-      { code: "54", name: "عين قزام", price: 800 },
-      { code: "55", name: "تقرت", price: 800 },
-      { code: "56", name: "جانت", price: 800 }
-    ];
+    const WILAYA_NAMES = {
+      "01": "أدرار", "02": "الشلف", "03": "الأغواط", "04": "أم البواقي", "05": "باتنة",
+      "06": "بجاية", "07": "بسكرة", "08": "بشار", "09": "البليدة", "10": "البويرة",
+      "11": "تمنراست", "12": "تبسة", "13": "تلمسان", "14": "تيارت", "15": "تيزي وزو",
+      "16": "الجزائر", "17": "الجلفة", "18": "جيجل", "19": "سطيف", "20": "سعيدة",
+      "21": "سكيكدة", "22": "سيدي بلعباس", "23": "عنابة", "24": "قالمة", "25": "قسنطينة",
+      "26": "المدية", "27": "مستغانم", "28": "المسيلة", "29": "معسكر", "30": "ورقلة",
+      "31": "وهران", "32": "البيض", "33": "إليزي", "34": "برج بوعريريج", "35": "بومرداس",
+      "36": "الطارف", "37": "تندوف", "38": "تيسمسيلت", "39": "الوادي", "40": "خنشلة",
+      "41": "سوق أهراس", "42": "تيبازة", "43": "ميلة", "44": "عين الدفلى", "45": "النعامة",
+      "46": "عين تموشنت", "47": "غرداية", "48": "غليزان", "49": "تيميمون", "50": "برج باجي مختار",
+      "51": "أولاد جلال", "52": "بني عباس", "53": "عين صالح", "54": "عين قزام", "55": "تقرت",
+      "56": "جانت", "57": "المغير", "58": "المنيعة"
+    };
+    const WILAYAS = Array.from({ length: 65 }, (_, i) => {
+      const code = String(i + 1).padStart(2, "0");
+      return { code, name: WILAYA_NAMES[code] || `ولاية ${code}`, price: 800 };
+    });
+
     function getDeliveryInfo() {
       const dt = $("deliveryType") ? $("deliveryType").value : "pickup";
       if (dt === "city") return { type: "city", wilaya: "", fee: 0, label: "التوصيل داخل المدينة (مجانا)" };
@@ -809,7 +779,7 @@
         badge: "اطلب الآن واستلم من المكتبة أو بالتوصيل",
         subtitle: "مكتبة وراقة تجمع بين الكتب والمقررات المدرسية، المحافظ والأدوات المكتبية.",
         search: "ابحث عن كتاب، كراس، قلم، حقيبة...", available: "المنتجات المتوفرة", cartTitle: "سلة التسوق", total: "المجموع:",
-        name: "الاسم الكامل", phone: "رقم الهاتف (مثال: 0555123456)", address: "العنوان", pickup: "استلام من المكتبة", cityDelivery: "التوصيل داخل المدينة (مجانا)", delivery: "توصيل للولايات (56 ولاية)",
+        name: "الاسم الكامل", phone: "رقم الهاتف (مثال: 0555123456)", address: "العنوان", pickup: "استلام من المكتبة", cityDelivery: "التوصيل داخل المدينة (مجانا)", delivery: "توصيل للولايات (65 ولاية)",
         preview: "معاينة الفاتورة", confirm: "تأكيد الطلب وإصدار الفاتورة", all: "الكل", add: "أضف إلى السلة", empty: "السلة فارغة", none: "لا توجد منتجات", dz: "دج", loading: "جارٍ التحميل...",
         openCart: "فتح السلة"
       },
@@ -828,14 +798,14 @@
         badge: "Commandez maintenant : retrait en magasin ou livraison",
         subtitle: "Librairie et papeterie : livres, cartables et fournitures scolaires.",
         search: "Chercher un livre, cahier, stylo, cartable...", available: "Produits disponibles", cartTitle: "Panier", total: "Total :",
-        name: "Nom complet", phone: "Téléphone (ex : 0555123456)", address: "Adresse", pickup: "Retrait en magasin", cityDelivery: "Livraison en ville (Gratuit)", delivery: "Livraison vers les wilayas (56)",
+        name: "Nom complet", phone: "Téléphone (ex : 0555123456)", address: "Adresse", pickup: "Retrait en magasin", cityDelivery: "Livraison en ville (Gratuit)", delivery: "Livraison vers les wilayas (65)",
         preview: "Aperçu de la facture", confirm: "Confirmer la commande", all: "Tout", add: "Ajouter au panier", empty: "Panier vide", none: "Aucun produit", dz: "DA", loading: "Chargement...",
         openCart: "Ouvrir le panier"
       }
     };
 
     let products = [], orders = [], cart = [];
-    let isAdmin = false, localAdmin = false, lang = "ar", selectedCategory = "all", productsLoaded = false;
+    let isAdmin = false, localAdmin = false, lang = "ar", selectedCategory = "all", currentPage = 1, productsLoaded = false;
     let unsubOrders = null, lastOrder = null;
     let editImagesDraft = [];
 
@@ -888,6 +858,33 @@
     const calcTotal = (items = cart) => items.reduce((s, i) => s + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
     const catLabel = (c) => (lang === "fr" ? FR_CAT[c] || c : c === "all" ? "الكل" : c);
 
+    window.toggleBookFields = () => {
+      const cat = $("prodCategory")?.value || "";
+      const box = $("bookExtraFields");
+      if (!box) return;
+      box.classList.toggle("hidden", !/كتب|روايات|قرآن/.test(cat));
+    };
+
+    function renderPagination(totalItems) {
+      const bar = $("paginationBar");
+      if (!bar) return;
+      const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (totalItems <= PAGE_SIZE) { bar.innerHTML = ""; return; }
+      let html = `<button type="button" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? "disabled" : ""} class="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40 font-bold">السابق</button>`;
+      for (let p = 1; p <= totalPages; p++) {
+        html += `<button type="button" onclick="goToPage(${p})" class="px-3 py-1.5 rounded-lg border font-bold ${p === currentPage ? "bg-walnut text-amber-200" : "bg-white text-walnut"}">${p}</button>`;
+      }
+      html += `<button type="button" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? "disabled" : ""} class="px-3 py-1.5 rounded-lg border bg-white disabled:opacity-40 font-bold">التالي</button>`;
+      bar.innerHTML = html;
+    }
+
+    window.goToPage = (page) => {
+      currentPage = Math.max(1, page);
+      renderStoreProducts();
+      $("store")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     function applyLang() {
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
@@ -905,7 +902,7 @@
         return `<button onclick="setCategory('${c}')" class="px-4 py-2 rounded-full text-sm font-bold ${active ? "bg-walnut text-amber-200" : "bg-[#efe4d2] text-wood hover:bg-amber-200/70"}">${esc(catLabel(c))}</button>`;
       }).join("");
     }
-    window.setCategory = (c) => { selectedCategory = c; renderCategories(); renderStoreProducts(); };
+    window.setCategory = (c) => { selectedCategory = c; currentPage = 1; renderCategories(); renderStoreProducts(); };
 
     window.renderStoreProducts = () => {
       const grid = $("productsGrid");
@@ -915,7 +912,12 @@
         (selectedCategory === "all" || p.category === selectedCategory) &&
         (!q || String(p.name).toLowerCase().includes(q)));
       $("productsCount").textContent = list.length;
-      grid.innerHTML = list.length ? list.map((p) => {
+      const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageList = list.slice(start, start + PAGE_SIZE);
+      renderPagination(list.length);
+      grid.innerHTML = pageList.length ? pageList.map((p) => {
         const imgs = getProductImages(p);
         const stock = getStock(p);
         const mainImg = imgs[0] || PLACEHOLDER_IMG;
@@ -1062,6 +1064,8 @@
       const price = Number($("prodPrice").value);
       const stock = Math.max(0, Math.floor(Number($("prodStock").value) || 0));
       const category = $("prodCategory").value;
+      const author = ($("prodAuthor")?.value || "").trim();
+      const publisher = ($("prodPublisher")?.value || "").trim();
       const files = Array.from($("prodImageFile").files || []).slice(0, 5);
       if (!name || !(price >= 0)) return;
       const btn = $("addProdBtn"); btn.disabled = true; btn.textContent = "جارٍ الإضافة...";
@@ -1070,8 +1074,12 @@
           ? await Promise.all(files.map((f) => fileToCompressedDataUrl(f, 900, 0.78)))
           : [];
         const image = images[0] || "";
-        await addDoc(collection(db, "products"), { name, price, stock, category, image, images, createdAt: Date.now() });
+        const payload = { name, price, stock, category, image, images, createdAt: Date.now() };
+        if (author) payload.author = author;
+        if (publisher) payload.publisher = publisher;
+        await addDoc(collection(db, "products"), payload);
         e.target.reset();
+        toggleBookFields();
       } catch (err) {
         console.error(err);
         alert("تعذرت الإضافة. تحقق من تسجيل الدخول وقواعد Firestore.");
@@ -1374,8 +1382,10 @@
     const catOptions = CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join("");
     $("prodCategory").innerHTML = catOptions;
     $("editProdCategory").innerHTML = catOptions;
+    toggleBookFields();
     $("customerWilaya").innerHTML = WILAYAS.map((w) => `<option value="${w.code}">${w.code} - ${w.name} (${w.price} دج)</option>`).join("");
     applyLang();
   </script>
 </body>
 </html>
+```[cite: 10]
